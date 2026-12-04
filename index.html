@@ -19,28 +19,28 @@ button.sec{background:#334155;color:#fff}
 table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #334155;text-align:center}tr.hl{background:#14532d;color:#fff;font-weight:800}
 small{color:#94a3b8}
 </style></head><body>
-<header><h1>🛢️ Calcul Tank — Gîte 1.00</h1><p>Référence fixe : TRIMMET / Gîte = 1.00 m — toujours cette colonne</p><small style="color:#e2e8f0">Peilestav : 12.600 M &nbsp;|&nbsp; Plage tableau : 0.000 à 1.150 m</small></header>
+<header><h1>🛢️ Calcul Tank — Gîte 1.00</h1><p>Référence fixe : TRIMMET / Gîte = 1.00 m — toujours cette colonne</p><small style="color:#e2e8f0">Peilestav : 12.600 M &nbsp;|&nbsp; Plage tableau : 0 à 115 cm</small></header>
 <div class="wrap">
 <div class="card"><h2 style="margin:0">1. Sonde → Volume</h2>
-<label>Sonde (m)</label><input id="sonde" type="number" step="0.001" min="0" max="1.15" value="1.000">
-<input id="slider" type="range" min="0" max="1150" value="1000">
-<div class="big" id="vol">39.28 m³</div><div class="sub" id="detail">Ligne exacte : 1.000 m</div>
+<label>Sonde (cm)</label><input id="sonde" type="number" step="0.1" min="0" max="115" value="100">
+<input id="slider" type="range" min="0" max="115" value="100">
+<div class="big" id="vol">39.28 m³</div><div class="sub" id="detail">Ligne exacte : 100 cm</div>
 <div class="grid" style="margin-top:10px"><div class="box">Litres<b id="litres">39 280 L</b></div><div class="box">Masse<b id="masse">38.49 t</b></div></div>
 <label>Densité (t/m³)</label><input id="dens" type="number" step="0.01" min="0.8" max="1.05" value="0.98">
 <div class="warn" id="warn"></div>
 <button onclick="copier()">📋 Copier le résultat</button><button class="sec" onclick="effacer()">Effacer</button></div>
 
 <div class="card"><h2 style="margin:0">2. Différence Avant / Après (conso / soutage)</h2>
-<div class="grid"><div><label>Sonde Avant</label><input id="av" type="number" step="0.001" value="1.000"></div><div><label>Sonde Après</label><input id="ap" type="number" step="0.001" value="0.800"></div></div>
+<div class="grid"><div><label>Sonde Avant (cm)</label><input id="av" type="number" step="0.1" value="100"></div><div><label>Sonde Après (cm)</label><input id="ap" type="number" step="0.1" value="80"></div></div>
 <div class="big" id="diff" style="font-size:32px">8.47 m³ consommés</div><div class="sub" id="diffDetail">Avant 39.28 m³ — Après 30.81 m³ = 8 470 L / 8.30 t</div></div>
 
 <div class="card"><h2 style="margin:0">3. Volume → Sonde (inverse)</h2>
 <label>Volume voulu (m³)</label><input id="volVoulu" type="number" step="0.01" value="39.28">
-<div class="big" id="sondeInv" style="font-size:32px">1.000 m</div></div>
+<div class="big" id="sondeInv" style="font-size:32px">100 cm</div></div>
 
 <div class="card"><h2 style="margin:0">Tableau de référence — Gîte 1.00</h2><button class="sec" onclick="document.getElementById('tab').style.display=document.getElementById('tab').style.display=='none'?'block':'none'">Afficher / Masquer tableau</button>
-<div id="tab"><table><thead><tr><th>Sonde (m)</th><th>Volume (m³)</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
-<p><small>Interpolation linéaire entre les 2 lignes encadrantes. Aucune valeur inventée au-delà de 1.150 m.</small></p>
+<div id="tab"><table><thead><tr><th>Sonde (cm)</th><th>Volume (m³)</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<p><small>Interpolation linéaire entre les 2 lignes encadrantes. Aucune valeur inventée au-delà de 115 cm.</small></p>
 </div>
 <script>
 const DATA=[[0,0],[0.05,0.21],[0.1,1.18],[0.15,3.29],[0.2,5.41],[0.25,7.53],[0.3,9.64],[0.35,11.76],[0.4,13.88],[0.45,15.99],[0.5,18.11],[0.55,20.23],[0.6,22.34],[0.65,24.46],[0.7,26.58],[0.75,28.69],[0.8,30.81],[0.85,32.93],[0.9,35.05],[0.95,37.16],[1,39.28],[1.05,41.4],[1.1,43.51],[1.15,45.63]];
@@ -48,28 +48,28 @@ function interp(s){if(s<0||s>1.15)return null;for(let i=0;i<DATA.length;i++){if(
 return{vol:DATA[DATA.length-1][1],exact:true,lo:DATA[DATA.length-1],hi:DATA[DATA.length-1]}}
 function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function maj(){
- let s=parseFloat(document.getElementById('sonde').value||0), d=parseFloat(document.getElementById('dens').value||0.98);
+ let sCm=parseFloat(document.getElementById('sonde').value||0), s=sCm/100, d=parseFloat(document.getElementById('dens').value||0.98);
  let r=interp(s), w=document.getElementById('warn');
- if(!r){w.textContent='⚠️ HORS TABLEAU : sonde entre 0.000 et 1.150 m uniquement.';return} w.textContent='';
+ if(!r){w.textContent='⚠️ HORS TABLEAU : sonde entre 0 et 115 cm uniquement.';return} w.textContent='';
  document.getElementById('vol').textContent=fmt(r.vol)+' m³';
- document.getElementById('detail').textContent=r.exact?('Ligne exacte : '+s.toFixed(3)+' m'):('Interpolation entre '+r.lo[0].toFixed(3)+' m ('+fmt(r.lo[1])+' m³) et '+r.hi[0].toFixed(3)+' m ('+fmt(r.hi[1])+' m³)');
+ document.getElementById('detail').textContent=r.exact?('Ligne exacte : '+Math.round(s*100)+' cm'):('Interpolation entre '+Math.round(r.lo[0]*100)+' cm ('+fmt(r.lo[1])+' m³) et '+Math.round(r.hi[0]*100)+' cm ('+fmt(r.hi[1])+' m³)');
  document.getElementById('litres').textContent=Math.round(r.vol*1000).toLocaleString('fr-FR')+' L';
  document.getElementById('masse').textContent=fmt(r.vol*d)+' t';
  // diff
- let av=interp(parseFloat(document.getElementById('av').value||0)), ap=interp(parseFloat(document.getElementById('ap').value||0));
+ let av=interp(parseFloat(document.getElementById('av').value||0)/100), ap=interp(parseFloat(document.getElementById('ap').value||0)/100);
  if(av&&ap){let dif=av.vol-ap.vol;document.getElementById('diff').textContent=fmt(Math.abs(dif))+' m³ '+(dif>=0?'consommés':'reçus');document.getElementById('diffDetail').textContent='Avant '+fmt(av.vol)+' m³ — Après '+fmt(ap.vol)+' m³ = '+Math.round(Math.abs(dif)*1000).toLocaleString('fr-FR')+' L / '+fmt(Math.abs(dif)*d)+' t';}
  // inverse
  let vv=parseFloat(document.getElementById('volVoulu').value||0); let si='—';
- for(let i=0;i<DATA.length-1;i++){if(vv>=DATA[i][1]&&vv<=DATA[i+1][1]){si=(DATA[i][0]+(vv-DATA[i][1])/(DATA[i+1][1]-DATA[i][1])*0.05).toFixed(3)+' m';break}}
+ for(let i=0;i<DATA.length-1;i++){if(vv>=DATA[i][1]&&vv<=DATA[i+1][1]){si=Math.round((DATA[i][0]+(vv-DATA[i][1])/(DATA[i+1][1]-DATA[i][1])*0.05)*100)+' cm';break}}
  document.getElementById('sondeInv').textContent=si;
  // tableau
  let tb=document.getElementById('tbody'); tb.innerHTML=''; let proche=DATA.reduce((a,b)=>Math.abs(b[0]-s)<Math.abs(a[0]-s)?b:a);
- DATA.forEach(x=>{let tr=document.createElement('tr'); if(x[0]===proche[0])tr.className='hl'; tr.innerHTML='<td>'+x[0].toFixed(3)+'</td><td>'+fmt(x[1])+'</td>'; tb.appendChild(tr);});
+ DATA.forEach(x=>{let tr=document.createElement('tr'); if(x[0]===proche[0])tr.className='hl'; tr.innerHTML='<td>'+Math.round(x[0]*100)+'</td><td>'+fmt(x[1])+'</td>'; tb.appendChild(tr);});
 }
-document.getElementById('sonde').addEventListener('input',e=>{document.getElementById('slider').value=Math.round(e.target.value*1000);maj()});
-document.getElementById('slider').addEventListener('input',e=>{document.getElementById('sonde').value=(e.target.value/1000).toFixed(3);maj()});
+document.getElementById('sonde').addEventListener('input',e=>{document.getElementById('slider').value=e.target.value;maj()});
+document.getElementById('slider').addEventListener('input',e=>{document.getElementById('sonde').value=e.target.value;maj()});
 ['dens','av','ap','volVoulu'].forEach(id=>document.getElementById(id).addEventListener('input',maj));
-function copier(){navigator.clipboard.writeText('Tank Gite 1.00 - Sonde '+document.getElementById('sonde').value+' m = '+document.getElementById('vol').textContent+' / '+document.getElementById('masse').textContent);alert('Copié !')}
+function copier(){navigator.clipboard.writeText('Tank Gite 1.00 - Sonde '+document.getElementById('sonde').value+' cm = '+document.getElementById('vol').textContent+' / '+document.getElementById('masse').textContent);alert('Copié !')}
 function effacer(){document.getElementById('sonde').value='';document.getElementById('vol').textContent='—';}
 maj();
 </script></body></html>
