@@ -1,4 +1,0 @@
-Calcul Tank - Gite 1.00
-1. Dezippez
-2. Ouvrez index.html
-3. Pour GitHub Pages : uploadez index.html + icon.png + manifest.json
