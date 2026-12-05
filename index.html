@@ -47,93 +47,87 @@ function enregistrerCode(){let msg=document.getElementById('paramMsg');let nv=do
 function supprimerCode(){let msg=document.getElementById('paramMsg');if(hashCode(document.getElementById('ancienCode').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Ancien code incorrect.';msg.className='msg err';return}localStorage.removeItem('tankCodeHash');msg.textContent='Code supprimé. La suppression n\'est plus verrouillée.';msg.className='msg ok';ouvrirParam();}
 document.getElementById('paramOverlay').addEventListener('click',e=>{if(e.target.id==='paramOverlay')fermerParam();});
 renderTanks();afficherNavire();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
-<!-- FIREBASE SONDE GO - SYNC AUTO V2 -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",
-  authDomain: "sonde-go.firebaseapp.com",
-  projectId: "sonde-go",
-  storageBucket: "sonde-go.firebasestorage.app",
-  messagingSenderId: "110764094911",
-  appId: "1:110764094911:web:005259a75eb0d75c0fdd0a"
-};
-let db=null, cloudDoc=null;
-let dernierCloud=0, dernierEnvoi=0, cloudConnu=false, applicationEnCours=false;
-const CLEFS=['tankHist','tankConfig','tankNavire','tankCodeHash'];
-function lireLocal(){let o={};CLEFS.forEach(k=>{try{let v=localStorage.getItem(k); if(v!==null) o[k]=v;}catch(e){}}); return o;}
-function etat(txt){let st=document.getElementById('syncEtat'); if(st) st.textContent=txt;}
+<!-- FIREBASE SONDE GO - SYNC V3 COMPAT (marche en local + GitHub) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var firebaseConfig={apiKey:"AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",authDomain:"sonde-go.firebaseapp.com",projectId:"sonde-go",storageBucket:"sonde-go.firebasestorage.app",messagingSenderId:"110764094911",appId:"1:110764094911:web:005259a75eb0d75c0fdd0a"};
+var CLEFS=['tankHist','tankConfig','tankNavire','tankCodeHash'];
+var db=null, cloudDoc=null, applicationEnCours=false, dernierCloudRecu=0, dernierEnvoi=0;
+function etat(txt){var el=document.getElementById('syncEtat'); if(el) el.textContent=txt;}
+function lireLocal(){var o={}; CLEFS.forEach(function(k){try{var v=localStorage.getItem(k); if(v!==null) o[k]=v;}catch(e){}}); return o;}
+function localSyncAt(){try{return parseInt(localStorage.getItem('tankSyncAt')||'0',10)||0;}catch(e){return 0;}}
+function marquerLocal(){try{localStorage.setItem('tankSyncAt', String(Date.now()));}catch(e){}}
 function appliquerCloud(data){
   if(!data||!data.donnees) return;
-  if(data.updatedAt && data.updatedAt<=dernierCloud) return;
-  // Ne pas appliquer ce qu'on vient d'envoyer nous-meme
-  if(data.updatedAt && data.updatedAt===dernierEnvoi) return;
-  dernierCloud=data.updatedAt||Date.now();
+  var ts=data.updatedAt||0;
+  if(ts<=dernierCloudRecu) return;
+  if(ts===dernierEnvoi) return; // c'est notre propre envoi
+  // Ne pas ecraser un local plus recent que le cloud
+  if(localSyncAt()>ts && localSyncAt()-ts>2000){
+    console.log('Cloud plus vieux que local, on garde le local et on le renvoie');
+    setTimeout(function(){pousserCloud(true);},500);
+    return;
+  }
+  dernierCloudRecu=ts;
   applicationEnCours=true;
-  let d=data.donnees;
-  CLEFS.forEach(k=>{try{if(d[k]!==undefined && d[k]!==null) window._rawSet(k,d[k]); else window._rawRemove(k);}catch(e){}});
+  var d=data.donnees;
+  CLEFS.forEach(function(k){try{if(d[k]!==undefined&&d[k]!==null) window._rawSet(k,d[k]); else window._rawRemove(k);}catch(e){}});
   try{
-    try{let c=JSON.parse(localStorage.getItem('tankConfig')||'null'); if(Array.isArray(c)&&c.length) tankConfig=c;}catch(e){}
+    try{var c=JSON.parse(localStorage.getItem('tankConfig')||'null'); if(Array.isArray(c)&&c.length) tankConfig=c;}catch(e){}
     if(typeof renderTanks==='function') renderTanks();
     if(typeof afficherNavire==='function') afficherNavire();
     if(typeof afficherHist==='function') afficherHist();
     if(typeof reprendreAvant==='function') reprendreAvant();
     if(typeof maj==='function') maj();
   }catch(e){}
-  setTimeout(()=>{applicationEnCours=false;},500);
-  etat('☁️ Reçu de l\'autre appareil '+new Date(dernierCloud).toLocaleTimeString('fr-FR'));
+  setTimeout(function(){applicationEnCours=false;},600);
+  etat('☁️ Reçu de l\u2019autre appareil '+new Date(ts).toLocaleTimeString('fr-FR'));
 }
-async function pousserCloud(manuel){
+async function pousserCloud(force){
   if(!db||!cloudDoc||applicationEnCours) return;
-  // Au premier lancement, ne pas ecraser le cloud avant de l'avoir lu
-  if(!cloudConnu && !manuel) return;
-  let ts=Date.now();
-  // Eviter d'envoyer 2 fois la meme chose
-  if(ts-dernierEnvoi<1000 && !manuel) return;
-  dernierEnvoi=ts; dernierCloud=ts;
-  try{await setDoc(cloudDoc,{donnees:lireLocal(),updatedAt:ts},{merge:true}); etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}catch(e){console.warn('Sync:',e); etat('⚠️ Sync hors ligne — sera renvoyé');}
+  var ts=Date.now(); dernierEnvoi=ts;
+  try{await cloudDoc.set({donnees:lireLocal(),updatedAt:ts},{merge:true}); dernierCloudRecu=ts; etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}
+  catch(e){console.warn('Push Firebase:',e); etat('⚠️ Envoi échoué : '+e.message+' — clique sur Forcer synchro');}
 }
-window.pousserCloudSonde=()=>pousserCloud(true);
-// Sauvegarder les fonctions d'origine AVANT de les envelopper
+window.forcerSynchroSonde=function(){marquerLocal(); pousserCloud(true);};
+// Bouton visible pour forcer
+function ajouterBouton(){
+  if(document.getElementById('btnForcerSync')) return;
+  var b=document.createElement('button');
+  b.id='btnForcerSync'; b.textContent='🔄 Forcer synchro';
+  b.style.cssText='display:block;margin:6px auto;padding:6px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px;cursor:pointer';
+  b.onclick=function(){window.forcerSynchroSonde();};
+  var el=document.getElementById('syncEtat'); if(el&&el.parentNode) el.parentNode.insertBefore(b, el.nextSibling);
+  else document.body.insertBefore(b, document.body.firstChild);
+}
 window._rawSet=localStorage.setItem.bind(localStorage);
 window._rawRemove=localStorage.removeItem.bind(localStorage);
-localStorage.setItem=function(k,v){window._rawSet(k,v); if(CLEFS.includes(k) && !applicationEnCours){clearTimeout(window._tSync); window._tSync=setTimeout(()=>pousserCloud(false),800);}};
-localStorage.removeItem=function(k){window._rawRemove(k); if(CLEFS.includes(k) && !applicationEnCours){clearTimeout(window._tSync); window._tSync=setTimeout(()=>pousserCloud(false),800);}};
+localStorage.setItem=function(k,v){
+  window._rawSet(k,v);
+  if(CLEFS.includes(k)&&!applicationEnCours){ marquerLocal(); clearTimeout(window._tSync); window._tSync=setTimeout(function(){pousserCloud(false);},800); }
+};
+localStorage.removeItem=function(k){
+  window._rawRemove(k);
+  if(CLEFS.includes(k)&&!applicationEnCours){ marquerLocal(); clearTimeout(window._tSync); window._tSync=setTimeout(function(){pousserCloud(false);},800); }
+};
 try{
-  const app=initializeApp(firebaseConfig);
-  db=getFirestore(app);
-  cloudDoc=doc(db,'sonde-go','principal');
+  if(typeof firebase==='undefined'){ etat('⚠️ Firebase non chargé — vérifie ta connexion'); return; }
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  cloudDoc=db.collection('sonde-go').doc('principal');
   etat('☁️ Synchro Firebase active');
-  // 1. Lire le cloud UNE fois au demarrage, avant tout envoi
-  getDoc(cloudDoc).then(snap=>{
-    cloudConnu=true;
-    if(snap.exists()){
-      let data=snap.data();
-      // Si le cloud a des donnees, on les prend (c'est le plus recent)
-      if(data && data.donnees){
-        // Si le local est vide et le cloud plein -> on prend le cloud
-        let localHist=localStorage.getItem('tankHist');
-        if(!localHist || localHist==='[]' || localHist==='null'){
-          appliquerCloud(data);
-        } else {
-          // Les deux ont des donnees : on prend le plus recent
-          if(data.updatedAt && data.updatedAt>dernierCloud) appliquerCloud(data);
-          else pousserCloud(true);
-        }
-      } else { pousserCloud(true); }
-    } else {
-      // Cloud vide -> on envoie le local
-      pousserCloud(true);
-    }
-  }).catch(e=>{cloudConnu=true; console.warn(e);});
-  // 2. Ecouter les changements venant de l'autre appareil
-  onSnapshot(cloudDoc,(snap)=>{
-    if(!snap.exists()) return;
-    cloudConnu=true;
-    appliquerCloud(snap.data());
-  },(e)=>{console.warn(e); etat('⚠️ Erreur synchro — vérifie Firestore');});
-}catch(e){console.warn(e); etat('⚠️ Firebase non chargé');}
-window.addEventListener('online',()=>setTimeout(()=>pousserCloud(true),500));
+  ajouterBouton();
+  // Lecture initiale : si le cloud est plus recent, on le prend
+  cloudDoc.get().then(function(snap){
+    if(snap.exists){ appliquerCloud(snap.data()); }
+    else { pousserCloud(true); }
+  }).catch(function(e){console.warn(e);});
+  // Ecoute en temps reel
+  cloudDoc.onSnapshot(function(snap){ if(snap.exists) appliquerCloud(snap.data()); }, function(e){etat('⚠️ Erreur synchro : '+e.message);});
+}catch(e){ console.warn(e); etat('⚠️ Firebase erreur : '+e.message); }
+window.addEventListener('online', function(){setTimeout(function(){pousserCloud(true);},500);});
+})();
 </script>
 </body></html>
