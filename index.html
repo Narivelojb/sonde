@@ -47,11 +47,10 @@ function enregistrerCode(){let msg=document.getElementById('paramMsg');let nv=do
 function supprimerCode(){let msg=document.getElementById('paramMsg');if(hashCode(document.getElementById('ancienCode').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Ancien code incorrect.';msg.className='msg err';return}localStorage.removeItem('tankCodeHash');msg.textContent='Code supprimé. La suppression n\'est plus verrouillée.';msg.className='msg ok';ouvrirParam();}
 document.getElementById('paramOverlay').addEventListener('click',e=>{if(e.target.id==='paramOverlay')fermerParam();});
 renderTanks();afficherNavire();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
-<!-- FIREBASE SONDE GO - SYNC AUTO -->
+<!-- FIREBASE SONDE GO - SYNC AUTO V2 -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-// ▼▼▼ COLLE TA CONFIG ICI (console Firebase > Paramètres du projet > Tes applications) ▼▼▼
+import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",
   authDomain: "sonde-go.firebaseapp.com",
@@ -60,19 +59,21 @@ const firebaseConfig = {
   messagingSenderId: "110764094911",
   appId: "1:110764094911:web:005259a75eb0d75c0fdd0a"
 };
-// ▲▲▲ FIN CONFIG ▲▲▲
-let db=null, cloudDoc=null, envoiEnCours=false, dernierCloud=0, ignoreProchain=false;
+let db=null, cloudDoc=null;
+let dernierCloud=0, dernierEnvoi=0, cloudConnu=false, applicationEnCours=false;
 const CLEFS=['tankHist','tankConfig','tankNavire','tankCodeHash'];
-function lireLocal(){let o={};CLEFS.forEach(k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){} if(v!==null)o[k]=v;});return o;}
+function lireLocal(){let o={};CLEFS.forEach(k=>{try{let v=localStorage.getItem(k); if(v!==null) o[k]=v;}catch(e){}}); return o;}
+function etat(txt){let st=document.getElementById('syncEtat'); if(st) st.textContent=txt;}
 function appliquerCloud(data){
   if(!data||!data.donnees) return;
-  let d=data.donnees;
   if(data.updatedAt && data.updatedAt<=dernierCloud) return;
+  // Ne pas appliquer ce qu'on vient d'envoyer nous-meme
+  if(data.updatedAt && data.updatedAt===dernierEnvoi) return;
   dernierCloud=data.updatedAt||Date.now();
-  ignoreProchain=true;
-  CLEFS.forEach(k=>{try{if(d[k]!==undefined && d[k]!==null) localStorage.setItem(k,d[k]); else localStorage.removeItem(k);}catch(e){}});
+  applicationEnCours=true;
+  let d=data.donnees;
+  CLEFS.forEach(k=>{try{if(d[k]!==undefined && d[k]!==null) window._rawSet(k,d[k]); else window._rawRemove(k);}catch(e){}});
   try{
-    // Recharger les variables globales depuis localStorage puis réafficher
     try{let c=JSON.parse(localStorage.getItem('tankConfig')||'null'); if(Array.isArray(c)&&c.length) tankConfig=c;}catch(e){}
     if(typeof renderTanks==='function') renderTanks();
     if(typeof afficherNavire==='function') afficherNavire();
@@ -80,38 +81,59 @@ function appliquerCloud(data){
     if(typeof reprendreAvant==='function') reprendreAvant();
     if(typeof maj==='function') maj();
   }catch(e){}
-  setTimeout(()=>{ignoreProchain=false;},300);
+  setTimeout(()=>{applicationEnCours=false;},500);
+  etat('☁️ Reçu de l\'autre appareil '+new Date(dernierCloud).toLocaleTimeString('fr-FR'));
 }
-async function pousserCloud(){
-  if(!db||!cloudDoc||envoiEnCours||ignoreProchain) return;
-  envoiEnCours=true;
-  try{let ts=Date.now(); dernierCloud=ts; await setDoc(cloudDoc,{donnees:lireLocal(),updatedAt:ts},{merge:true}); let st=document.getElementById('syncEtat'); if(st) st.textContent='☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR');}catch(e){console.warn('Sync Firebase:',e); let st=document.getElementById('syncEtat'); if(st) st.textContent='⚠️ Sync hors ligne — sera renvoyé';}
-  envoiEnCours=false;
+async function pousserCloud(manuel){
+  if(!db||!cloudDoc||applicationEnCours) return;
+  // Au premier lancement, ne pas ecraser le cloud avant de l'avoir lu
+  if(!cloudConnu && !manuel) return;
+  let ts=Date.now();
+  // Eviter d'envoyer 2 fois la meme chose
+  if(ts-dernierEnvoi<1000 && !manuel) return;
+  dernierEnvoi=ts; dernierCloud=ts;
+  try{await setDoc(cloudDoc,{donnees:lireLocal(),updatedAt:ts},{merge:true}); etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}catch(e){console.warn('Sync:',e); etat('⚠️ Sync hors ligne — sera renvoyé');}
 }
-window.pousserCloudSonde=pousserCloud;
-// Déclencher un envoi à chaque sauvegarde locale (sans recharger)
-const _setItem=localStorage.setItem.bind(localStorage);
-const _removeItem=localStorage.removeItem.bind(localStorage);
-localStorage.setItem=function(k,v){_setItem(k,v); if(CLEFS.includes(k)) {clearTimeout(window._tSync); window._tSync=setTimeout(pousserCloud,600);}};
-localStorage.removeItem=function(k){_removeItem(k); if(CLEFS.includes(k)) {clearTimeout(window._tSync); window._tSync=setTimeout(pousserCloud,600);}};
+window.pousserCloudSonde=()=>pousserCloud(true);
+// Sauvegarder les fonctions d'origine AVANT de les envelopper
+window._rawSet=localStorage.setItem.bind(localStorage);
+window._rawRemove=localStorage.removeItem.bind(localStorage);
+localStorage.setItem=function(k,v){window._rawSet(k,v); if(CLEFS.includes(k) && !applicationEnCours){clearTimeout(window._tSync); window._tSync=setTimeout(()=>pousserCloud(false),800);}};
+localStorage.removeItem=function(k){window._rawRemove(k); if(CLEFS.includes(k) && !applicationEnCours){clearTimeout(window._tSync); window._tSync=setTimeout(()=>pousserCloud(false),800);}};
 try{
-  if(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('COLLE_')){
-    const app=initializeApp(firebaseConfig);
-    db=getFirestore(app);
-    cloudDoc=doc(db,'sonde-go','principal');
-    onSnapshot(cloudDoc,(snap)=>{
-      if(!snap.exists()){ pousserCloud(); return; }
+  const app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+  cloudDoc=doc(db,'sonde-go','principal');
+  etat('☁️ Synchro Firebase active');
+  // 1. Lire le cloud UNE fois au demarrage, avant tout envoi
+  getDoc(cloudDoc).then(snap=>{
+    cloudConnu=true;
+    if(snap.exists()){
       let data=snap.data();
-      // Ne pas écraser avec un cloud plus vieux que le local déjà envoyé
-      if(data.updatedAt && data.updatedAt>dernierCloud && !envoiEnCours){ appliquerCloud(data); }
-    },(e)=>{console.warn('Snapshot:',e);});
-    // Premier envoi si cloud vide / premier appareil
-    setTimeout(pousserCloud,1500);
-    let st=document.getElementById('syncEtat'); if(st) st.textContent='☁️ Synchro Firebase active';
-  } else {
-    let st=document.getElementById('syncEtat'); if(st) st.textContent='⚠️ Colle ta config Firebase dans le code (cherche COLLE_TON_APIKEY)';
-  }
-}catch(e){ console.warn(e); }
-window.addEventListener('online',()=>setTimeout(pousserCloud,500));
+      // Si le cloud a des donnees, on les prend (c'est le plus recent)
+      if(data && data.donnees){
+        // Si le local est vide et le cloud plein -> on prend le cloud
+        let localHist=localStorage.getItem('tankHist');
+        if(!localHist || localHist==='[]' || localHist==='null'){
+          appliquerCloud(data);
+        } else {
+          // Les deux ont des donnees : on prend le plus recent
+          if(data.updatedAt && data.updatedAt>dernierCloud) appliquerCloud(data);
+          else pousserCloud(true);
+        }
+      } else { pousserCloud(true); }
+    } else {
+      // Cloud vide -> on envoie le local
+      pousserCloud(true);
+    }
+  }).catch(e=>{cloudConnu=true; console.warn(e);});
+  // 2. Ecouter les changements venant de l'autre appareil
+  onSnapshot(cloudDoc,(snap)=>{
+    if(!snap.exists()) return;
+    cloudConnu=true;
+    appliquerCloud(snap.data());
+  },(e)=>{console.warn(e); etat('⚠️ Erreur synchro — vérifie Firestore');});
+}catch(e){console.warn(e); etat('⚠️ Firebase non chargé');}
+window.addEventListener('online',()=>setTimeout(()=>pousserCloud(true),500));
 </script>
 </body></html>
