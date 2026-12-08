@@ -14,7 +14,7 @@ body.clair{background:#f1f5f9;color:#0f172a}body.clair header{background:#ffffff
 <div class="codebox" id="codeSuppr"><input id="codeHist" type="password" inputmode="numeric" placeholder="Entrez le code"><button onclick="validerSupprHist()">Valider</button><button class="sec" onclick="annulerSupprHist()">Annuler</button></div>
 <button id="btnEffacerHist" onclick="demanderSupprHist()">Effacer l'historique</button></div></div></div></div></div><script>
 const TABLE_FW_AFT=[[0.4,1],[1.0,2],[1.5,3],[1.8,4],[2.0,5],[2.2,6],[2.3,7],[2.4,8],[2.5,9],[2.57,10],[2.63,11],[2.7,12],[2.76,13],[2.81,14],[2.86,15],[2.92,16],[2.98,17],[3.03,18],[3.08,19],[3.13,20],[3.18,21],[3.24,22],[3.27,23],[3.3,24]];
-const TABLE_FW_STERN=[[0.27,1],[0.4,2],[0.53,3],[0.65,4],[0.76,5],[0.86,6],[0.96,7],[1.06,8],[1.16,9],[1.27,9.5]];
+const TABLE_FW_STERN=[[0.27,1],[0.47,2],[0.64,3],[0.77,4],[0.89,5],[0.99,6],[1.08,7],[1.16,8],[1.23,9],[1.27,9.5]];
 const DATA=[[0,0],[0.05,0.21],[0.1,1.18],[0.15,3.29],[0.2,5.41],[0.25,7.53],[0.3,9.64],[0.35,11.76],[0.4,13.88],[0.45,15.99],[0.5,18.11],[0.55,20.23],[0.6,22.34],[0.65,24.46],[0.7,26.58],[0.75,28.69],[0.8,30.81],[0.85,32.93],[0.9,35.05],[0.95,37.16],[1,39.28],[1.05,41.4],[1.1,43.51],[1.15,45.63]];function toNum(v){return parseFloat(String(v||'').replace(',','.'));}
 function fmtL(n){return String(Math.round(n));}
 function hashCode(c){let h=5381;for(let i=0;i<c.length;i++){h=((h*33)^c.charCodeAt(i))>>>0}return String(h);}
@@ -37,6 +37,17 @@ if(!Array.isArray(tankConfig)||!tankConfig.length)tankConfig=tanksDefaut();
       if(n.indexOf('AFT')>=0 && (!tk.table||tk.table.length<2)){ tk.table=TABLE_FW_AFT.slice(); tk.type='cm'; changed=true; }
       if(n.indexOf('STERN')>=0 && (!tk.table||tk.table.length<2)){ tk.table=TABLE_FW_STERN.slice(); tk.type='cm'; changed=true; }
     });
+    // FORCAGE 2026-12-08 : écrase les vieilles tables STERN fausses (45,62,76,115,121) par les vraies de la photo
+    try{
+      if(localStorage.getItem('fwTablesVersion')!=='2026-12-08-photo'){
+        tankConfig.forEach(function(tk){
+          var nn=String(tk.nom||'').toUpperCase();
+          if(nn.indexOf('AFT')>=0){ tk.table=TABLE_FW_AFT.slice(); tk.type='cm'; changed=true; }
+          if(nn.indexOf('STERN')>=0){ tk.table=TABLE_FW_STERN.slice(); tk.type='cm'; changed=true; }
+        });
+        localStorage.setItem('fwTablesVersion','2026-12-08-photo');
+      }
+    }catch(e){}
     // Si FW AFT / STERN absents, on les ajoute après OIL / à la fin, sans effacer les autres
     var noms=tankConfig.map(function(x){return String(x.nom||'').toUpperCase();});
     var aAFT=noms.some(function(n){return n.indexOf('AFT')>=0;});
