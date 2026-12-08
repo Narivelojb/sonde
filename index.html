@@ -86,7 +86,7 @@ function enregistrerCode(){let msg=document.getElementById('paramMsg');let nv=do
 function supprimerCode(){let msg=document.getElementById('paramMsg');if(hashCode(document.getElementById('ancienCode').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Ancien code incorrect.';msg.className='msg err';return}localStorage.removeItem('tankCodeHash');msg.textContent='Code supprimé. La suppression n\'est plus verrouillée.';msg.className='msg ok';ouvrirParam();}
 document.getElementById('paramOverlay').addEventListener('click',e=>{if(e.target.id==='paramOverlay')fermerParam();});
 renderTanks();afficherNavire();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){if(r.waiting){r.waiting.postMessage({type:'SKIP_WAITING'});}}).catch(function(){});});var _majSW=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_majSW)return;_majSW=true;});}</script><script>window.addEventListener('online',function(){var e=document.getElementById('syncEtat');if(e)e.textContent='\u2601\uFE0F De retour en ligne — synchro en cours...';});window.addEventListener('offline',function(){var e=document.getElementById('syncEtat');if(e)e.textContent='\u26A0\uFE0F Hors-ligne — tes donn\u00E9es restent enregistr\u00E9es ici, elles partiront au retour du r\u00E9seau.';});</script>
-<!-- FIREBASE SONDE GO - SYNC V3 COMPAT (marche en local + GitHub) -->
+<!-- FIREBASE SONDE GO - SYNC V4 CORRIGE (marche en local + GitHub) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
@@ -95,9 +95,9 @@ var firebaseConfig={apiKey:"AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",authDomain:
 var CLEFS=['tankHist','tankConfig','tankNavire','tankCodeHash'];
 var db=null, cloudDoc=null, applicationEnCours=false, dernierCloudRecu=0, dernierEnvoi=0;
 function etat(txt){var el=document.getElementById('syncEtat'); if(el) el.textContent=txt;}
-function lireLocal(){var o={}; CLEFS.forEach(function(k){try{var v=localStorage.getItem(k); if(v!==null) o[k]=v; else if(k==='tankHist') o[k]='[]';}catch(e){}}); return o;}
+function lireLocal(){var o={}; CLEFS.forEach(function(k){try{var v=localStorage.getItem(k); if(v!==null) o[k]=v; else if(k==='tankHist') o[k]='[]'; else o[k]='';}catch(e){}}); return o;}
 function localSyncAt(){try{return parseInt(localStorage.getItem('tankSyncAt')||'0',10)||0;}catch(e){return 0;}}
-function marquerLocal(){try{localStorage.setItem('tankSyncAt', String(Date.now()));}catch(e){}}
+function marquerLocal(){try{if(window._rawSet)window._rawSet('tankSyncAt', String(Date.now()));else localStorage.setItem('tankSyncAt', String(Date.now()));}catch(e){}}
 function appliquerCloud(data){
   if(!data||!data.donnees) return;
   var ts=data.updatedAt||0;
@@ -112,7 +112,7 @@ function appliquerCloud(data){
   dernierCloudRecu=ts;
   applicationEnCours=true;
   var d=data.donnees;
-  CLEFS.forEach(function(k){try{if(d[k]!==undefined&&d[k]!==null) window._rawSet(k,d[k]); else window._rawRemove(k);}catch(e){}});
+  CLEFS.forEach(function(k){try{if(d[k]!==undefined&&d[k]!==null&&d[k]!=='') window._rawSet(k,d[k]); else if(k==='tankHist') window._rawSet(k,'[]'); else window._rawRemove(k);}catch(e){}});
   try{
     try{var c=JSON.parse(localStorage.getItem('tankConfig')||'null'); if(Array.isArray(c)&&c.length) tankConfig=c;}catch(e){}
     if(typeof renderTanks==='function') renderTanks();
@@ -127,10 +127,10 @@ function appliquerCloud(data){
 async function pousserCloud(force){
   if(!db||!cloudDoc||applicationEnCours) return;
   var ts=Date.now(); dernierEnvoi=ts;
-  try{await cloudDoc.set({donnees:lireLocal(),updatedAt:ts},{merge:true}); dernierCloudRecu=ts; etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}
+  try{await cloudDoc.set({donnees:lireLocal(),updatedAt:ts}); dernierCloudRecu=ts; etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}
   catch(e){console.warn('Push Firebase:',e); etat('⚠️ Envoi échoué : '+e.message+' — clique sur Forcer synchro');}
 }
-window.forcerSynchroSonde=function(){marquerLocal(); pousserCloud(true);};
+window.forcerSynchroSonde=function(){marquerLocal();if(applicationEnCours){setTimeout(function(){pousserCloud(true);},700);}else{pousserCloud(true);}};
 // Bouton visible pour forcer
 function ajouterBouton(){
   if(document.getElementById('btnForcerSync')) return;
@@ -167,7 +167,7 @@ try{
   // Ecoute en temps reel
   cloudDoc.onSnapshot(function(snap){ if(snap.exists) appliquerCloud(snap.data()); }, function(e){etat('⚠️ Erreur synchro : '+e.message);});
 }catch(e){ console.warn(e); etat('⚠️ Firebase erreur : '+e.message); }
-window.addEventListener('online', function(){setTimeout(function(){pousserCloud(true);},500);});
+window.addEventListener('online', function(){setTimeout(function(){if(!cloudDoc)return;cloudDoc.get().then(function(snap){if(snap.exists){var dd=snap.data();var cts=dd.updatedAt||0;if(cts>localSyncAt()){appliquerCloud(dd);}else{pousserCloud(true);}}else{pousserCloud(true);}}).catch(function(){pousserCloud(true);});},500);});
 })();
 </script>
 </body></html>
