@@ -9,12 +9,12 @@ body.clair{background:#f1f5f9;color:#0f172a}body.clair header{background:#ffffff
 <h2 style="margin:0 0 12px;text-align:center">REST ON BOARD</h2><button id="btnOuvrirSondes" style="display:none" onclick="ouvrirSondes()">Ouvrir les sondes ▶</button>
 <div id="sondesZone"><table class="tanks"><tr><th>Tank</th><th>Sonde actuel</th><th>Sonde avant</th><th>Consommation</th><th>Restant</th></tr><tbody id="tanksBody"></tbody></table>
 <button onclick="enregistrerHist()">Enregistrer</button>
+<div class="save-msg" id="saveMsg"></div>
 <div class="note" id="avantNote" style="display:none"></div>
 <div class="note" style="display:none">Sondes avant remplies depuis l'historique — tu peux les modifier à la main si besoin.</div>
 <div class="note" style="display:none">TANK en cm — Volume avant : <b id="volAvant">-</b> — Volume après : <b id="volApres">-</b></div>
 <table class="tbl"><tr><th colspan="2" style="color:#ff8c00">GASOIL</th></tr><tr class="conso"><td>Consommation Gasoil</td><td id="consoGasoil">-</td></tr><tr class="conso"><td><b>Restant Gasoil</b></td><td id="restantGasoil">-</td></tr><tr><th colspan="2" style="color:#ff8c00">OIL</th></tr><tr class="conso"><td>Consommation Oil</td><td id="consoOil">-</td></tr><tr class="conso"><td><b>Restant Oil</b></td><td id="restantOil">-</td></tr><tr><th colspan="2" style="color:#ff8c00">FRESH WATER</th></tr><tr class="conso"><td>Consommation Fresh Water</td><td id="consoFresh">-</td></tr><tr class="conso"><td><b>Restant Fresh Water</b></td><td id="restantFresh">-</td></tr></table><table class="tbl" style="display:none"><tr><td>Consommation totale</td><td id="conso">-</td></tr><tr><td><b>Quantité totale restante</b></td><td id="totalRestant">-</td></tr></table>
-<div class="warn" id="warn"></div>
-<div class="save-msg" id="saveMsg"></div></div>
+<div class="warn" id="warn"></div></div>
 <div class="hist"><h3 id="titreHist" onclick="basculerHist()">Historique ▶</h3><div id="histContenu" style="display:none"><ul id="histListe"><li class="vide">Aucun calcul pour le moment.</li></ul>
 <div class="codebox" id="codeSuppr"><input id="codeHist" type="password" inputmode="numeric" placeholder="Entrez le code"><button onclick="validerSupprHist()">Valider</button><button class="sec" onclick="annulerSupprHist()">Annuler</button></div>
 <button id="btnEffacerHist" onclick="demanderSupprHist()">Effacer l'historique</button></div></div></div></div></div><script>
