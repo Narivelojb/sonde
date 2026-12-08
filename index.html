@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>GASOIL</title><!-- Version CORRIGEE - image en double supprimee + persistence Firestore offline --><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0}header{position:sticky;top:0;background:#1e293b;padding:14px 16px;border-bottom:3px solid #22c55e}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#a7f3d0;font-weight:700}.wrap{max-width:760px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}label{font-weight:700;display:block;margin:10px 0 6px}input{width:100%;padding:14px;font-size:18px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff}input[type=range]{padding:0}.big{font-size:48px;font-weight:900;color:#4ade80;margin:12px 0}.warn{color:#f87171;font-weight:800}.note{color:#94a3b8;font-size:13px;margin-top:4px}.dateheure{font-weight:900;font-size:16px;color:#fff;flex:1;text-align:center;white-space:nowrap;text-transform:capitalize}header{display:flex;align-items:center;gap:10px}header h1{flex-wrap:wrap}.tanks{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}.tanks th,.tanks td{border:1px solid #334155;padding:8px;text-align:center;vertical-align:middle;overflow-wrap:break-word}.tanks th:nth-child(1),.tanks td:nth-child(1){width:16%}.tanks th:nth-child(2),.tanks td:nth-child(2){width:19%}.tanks th:nth-child(3),.tanks td:nth-child(3){width:19%}.tanks th:nth-child(4),.tanks td:nth-child(4){width:23%}.tanks th:nth-child(5),.tanks td:nth-child(5){width:23%}.tanks input{width:100%}.tanks th{background:#0f172a}.tanks td:first-child{font-weight:800}.tanks input{padding:10px;font-size:16px}.tanks input.avant-auto{background:#1e293b;color:#a7f3d0}.tanks td.conso-cell{font-weight:800;color:#4ade80;font-size:15px;white-space:normal;overflow-wrap:break-word}.tank-edit-row{display:flex;gap:8px;margin-top:8px}.tank-edit-row input{flex:1}.tank-edit-row button{width:auto;margin-top:0;padding:10px 12px;font-size:14px}.tank-edit-row .typ{color:#94a3b8;font-size:13px;align-self:center;white-space:nowrap}.table-zone{margin:6px 0 10px 0}.table-zone label{color:#94a3b8;font-size:13px}.table-zone textarea{width:100%;min-height:70px;padding:10px;font-size:14px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #475569;font-family:monospace}.save-msg{font-weight:700;color:#4ade80;min-height:20px;margin-top:8px}.hist-ligne{display:flex;gap:6px;align-items:baseline;flex-wrap:nowrap;padding:2px 0}.hist-ligne .h-nom{flex:0 0 95px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist-ligne .h-av{flex:0 0 78px;text-align:right;white-space:nowrap}.hist-ligne .h-fleche{flex:0 0 18px;text-align:center}.hist-ligne .h-ap{flex:0 0 78px;text-align:right;white-space:nowrap}.hist-ligne .h-conso{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist-ligne .h-restant{flex:0 0 175px;text-align:right;white-space:nowrap;font-weight:800;color:#4ade80}.hist-ligne.hist-total{border-top:1px solid #334155;margin-top:4px;padding-top:4px}.hist h3{cursor:pointer;user-select:none;margin:0;padding:8px 0}.hist h3:hover{opacity:.8}.theme-btn{position:static;width:44px;height:44px;padding:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:50%;font-size:20px;cursor:pointer}
 body.clair{background:#f1f5f9;color:#0f172a}body.clair header{background:#ffffff;border-bottom-color:#22c55e}body.clair header p{color:#15803d}body.clair .card{background:#ffffff;border-color:#cbd5e1}body.clair input,body.clair .table-zone textarea{background:#ffffff;color:#0f172a;border-color:#94a3b8}body.clair .tanks input.avant-auto{background:#dcfce7;color:#14532d}body.clair .tanks th{background:#e2e8f0}body.clair .tanks th,body.clair .tanks td{border-color:#cbd5e1}body.clair .note{color:#475569}body.clair .dateheure{color:#0f172a}body.clair .gear,body.clair .theme-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8}
-.gear{position:static;width:44px;height:44px;padding:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:50%;font-size:22px;cursor:pointer}.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}.overlay.ouvert{display:flex;align-items:flex-start;justify-content:center;padding:20px 12px}.param{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}.param h3{margin:0 0 6px}.param .msg{font-weight:700;margin-top:8px;min-height:20px}.param .msg.ok{color:#4ade80}.param .msg.err{color:#f87171}.hist{margin-top:16px;border-top:1px solid #334155;padding-top:10px}.hist h3{margin:0 0 8px;font-size:18px}.hist ul{list-style:none;margin:0;padding:0}.hist li{padding:9px 8px;border-bottom:1px solid #334155;font-size:15px;line-height:1.4}.hist li b{color:#4ade80}.hist .date{color:#94a3b8;font-size:13px}.hist .vide{color:#94a3b8}.hist button{width:auto;padding:8px 14px;font-size:14px;background:#334155;color:#fff;margin-top:8px}.codebox{display:none;gap:8px;margin-top:8px}.codebox.ouvert{display:flex}.codebox input{flex:1}.codebox button{margin-top:0}.tbl{width:100%;border-collapse:collapse;margin-top:14px}.tbl td{padding:10px 8px;border-top:1px solid #334155;font-size:17px}.tbl td:last-child{text-align:right;font-weight:800}.tbl tr.conso td{color:#4ade80;font-size:20px}.tbl tr.conso td:last-child{font-size:24px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#22c55e;color:#000;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer}button.sec{background:#334155;color:#fff}small{color:#94a3b8}</style></head><body><div id="syncEtat" style="text-align:center;font-size:12px;opacity:.8;padding:2px 0">☁️ Synchro...</div><header><h1 style="display:flex;align-items:center;gap:10px"><img src="icon.png" style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:2px"> GASOIL<span id="nomNavire"></span></h1><span class="dateheure" id="dateHeure"></span><button class="theme-btn" onclick="basculerTheme()" title="Thème">🌙</button><button class="gear" id="btnGear" onclick="ouvrirParam()" title="Paramètres">⚙️</button></header><div class="overlay" id="paramOverlay"><div class="param"><h3>⚙️ Paramètres</h3><label>Nom du navire / société</label><p style="color:#94a3b8;margin:6px 0">🔒 Nom verrouillé par code — entrez le code pour le changer.</p><div id="nomVerrouille"><label>Code</label><input id="codeNom" type="password" inputmode="numeric" placeholder="Code"><button onclick="deverrouillerNom()">Déverrouiller</button><div class="msg" id="nomCodeMsg"></div></div><div id="nomEdit" style="display:none"><input id="nomNavireInput" type="text" placeholder="Ex : MV ..."><button onclick="enregistrerNom()">Enregistrer le nom</button><div class="msg" id="nomMsg"></div></div><hr style="border-color:#334155"><h3 style="margin-top:10px">Noms des tanks</h3><p style="color:#94a3b8;margin:6px 0">Entrez le code pour modifier, supprimer ou ajouter un nom de tank.</p><label>Code</label><input id="codeTanks" type="password" inputmode="numeric" placeholder="Code"><button onclick="deverrouillerTanks()">Déverrouiller</button><div class="msg" id="tankCodeMsg"></div><div id="tankEdit" style="display:none"><div id="tankEditListe"></div><label>Nouveau tank</label><input id="nouveauTankNom" type="text" placeholder="Nom du nouveau tank"><label>Type</label><select id="nouveauTankType" onchange="basculerNouvelleTable()" style="width:100%;padding:14px;font-size:16px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #475569"><option value="litres">Litres</option><option value="cm">cm (table)</option></select><div class="table-zone" id="nouvelleTableZone" style="display:none"><label>Table de sondage de ce tank (optionnel)</label><textarea id="nouvelleTable" placeholder="Une ligne par point : cm puis volume en m3&#10;Exemple :&#10;0 0&#10;50 5&#10;100 10"></textarea><div class="note">Laissez vide pour utiliser la table de TANK 6.</div></div><button onclick="ajouterTank()">Ajouter un tank</button><button onclick="enregistrerNomsTanks()">Enregistrer les noms</button><div class="msg" id="tankEditMsg"></div></div><hr style="border-color:#334155"><p id="titreCode" onclick="basculerCode()" style="color:#94a3b8;margin:6px 0 12px;cursor:pointer;user-select:none">Changer le code ▶</p><div id="codeChangeContenu" style="display:none"><p style="color:#94a3b8;margin:6px 0 12px">Code de suppression de l'historique</p><div id="paramEtat" style="color:#94a3b8"></div><label id="labelAncien" style="display:none">Ancien code</label><input id="ancienCode" type="password" inputmode="numeric" placeholder="Ancien code" style="display:none"><label>Nouveau code</label><input id="nouveauCode" type="password" inputmode="numeric" placeholder="Nouveau code (ex : 1234)"><label>Confirmer le nouveau code</label><input id="confirmCode" type="password" inputmode="numeric" placeholder="Confirmer le nouveau code"><div class="msg" id="paramMsg"></div><button onclick="enregistrerCode()">Enregistrer le code</button><button class="sec" id="btnSupprCode" onclick="supprimerCode()" style="display:none">Supprimer le code</button></div><button class="sec" onclick="fermerParam()">Fermer</button></div></div><div class="wrap"><div class="card"><h2 style="margin:0;text-align:center">Sonde - Volume - Consommation</h2>
+.gear{position:static;width:44px;height:44px;padding:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:50%;font-size:22px;cursor:pointer}.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}.overlay.ouvert{display:flex;align-items:flex-start;justify-content:center;padding:20px 12px}.param{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}.param h3{margin:0 0 6px}.param .msg{font-weight:700;margin-top:8px;min-height:20px}.param .msg.ok{color:#4ade80}.param .msg.err{color:#f87171}.hist{margin-top:16px;border-top:1px solid #334155;padding-top:10px}.hist h3{margin:0 0 8px;font-size:18px}.hist ul{list-style:none;margin:0;padding:0}.hist li{padding:9px 8px;border-bottom:1px solid #334155;font-size:15px;line-height:1.4}.hist li b{color:#4ade80}.hist .date{color:#94a3b8;font-size:13px}.hist .vide{color:#94a3b8}.hist button{width:auto;padding:8px 14px;font-size:14px;background:#334155;color:#fff;margin-top:8px}.codebox{display:none;gap:8px;margin-top:8px}.codebox.ouvert{display:flex}.codebox input{flex:1}.codebox button{margin-top:0}.tbl{width:100%;border-collapse:collapse;margin-top:14px}.tbl td{padding:10px 8px;border-top:1px solid #334155;font-size:17px}.tbl td:last-child{text-align:right;font-weight:800}.tbl tr.conso td{color:#4ade80;font-size:20px}.tbl tr.conso td:last-child{font-size:24px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#22c55e;color:#000;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer}button.sec{background:#334155;color:#fff}small{color:#94a3b8}</style></head><body><div id="syncEtat" style="text-align:center;font-size:12px;opacity:.8;padding:2px 0">📱 Local seul — sans synchro.</div><header><h1 style="display:flex;align-items:center;gap:10px"><img src="icon.png" style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:2px"> GASOIL<span id="nomNavire"></span></h1><span class="dateheure" id="dateHeure"></span><button class="theme-btn" onclick="basculerTheme()" title="Thème">🌙</button><button class="gear" id="btnGear" onclick="ouvrirParam()" title="Paramètres">⚙️</button></header><div class="overlay" id="paramOverlay"><div class="param"><h3>⚙️ Paramètres</h3><label>Nom du navire / société</label><p style="color:#94a3b8;margin:6px 0">🔒 Nom verrouillé par code — entrez le code pour le changer.</p><div id="nomVerrouille"><label>Code</label><input id="codeNom" type="password" inputmode="numeric" placeholder="Code"><button onclick="deverrouillerNom()">Déverrouiller</button><div class="msg" id="nomCodeMsg"></div></div><div id="nomEdit" style="display:none"><input id="nomNavireInput" type="text" placeholder="Ex : MV ..."><button onclick="enregistrerNom()">Enregistrer le nom</button><div class="msg" id="nomMsg"></div></div><hr style="border-color:#334155"><h3 style="margin-top:10px">Noms des tanks</h3><p style="color:#94a3b8;margin:6px 0">Entrez le code pour modifier, supprimer ou ajouter un nom de tank.</p><label>Code</label><input id="codeTanks" type="password" inputmode="numeric" placeholder="Code"><button onclick="deverrouillerTanks()">Déverrouiller</button><div class="msg" id="tankCodeMsg"></div><div id="tankEdit" style="display:none"><div id="tankEditListe"></div><label>Nouveau tank</label><input id="nouveauTankNom" type="text" placeholder="Nom du nouveau tank"><label>Type</label><select id="nouveauTankType" onchange="basculerNouvelleTable()" style="width:100%;padding:14px;font-size:16px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #475569"><option value="litres">Litres</option><option value="cm">cm (table)</option></select><div class="table-zone" id="nouvelleTableZone" style="display:none"><label>Table de sondage de ce tank (optionnel)</label><textarea id="nouvelleTable" placeholder="Une ligne par point : cm puis volume en m3&#10;Exemple :&#10;0 0&#10;50 5&#10;100 10"></textarea><div class="note">Laissez vide pour utiliser la table de TANK 6.</div></div><button onclick="ajouterTank()">Ajouter un tank</button><button onclick="enregistrerNomsTanks()">Enregistrer les noms</button><div class="msg" id="tankEditMsg"></div></div><hr style="border-color:#334155"><p id="titreCode" onclick="basculerCode()" style="color:#94a3b8;margin:6px 0 12px;cursor:pointer;user-select:none">Changer le code ▶</p><div id="codeChangeContenu" style="display:none"><p style="color:#94a3b8;margin:6px 0 12px">Code de suppression de l'historique</p><div id="paramEtat" style="color:#94a3b8"></div><label id="labelAncien" style="display:none">Ancien code</label><input id="ancienCode" type="password" inputmode="numeric" placeholder="Ancien code" style="display:none"><label>Nouveau code</label><input id="nouveauCode" type="password" inputmode="numeric" placeholder="Nouveau code (ex : 1234)"><label>Confirmer le nouveau code</label><input id="confirmCode" type="password" inputmode="numeric" placeholder="Confirmer le nouveau code"><div class="msg" id="paramMsg"></div><button onclick="enregistrerCode()">Enregistrer le code</button><button class="sec" id="btnSupprCode" onclick="supprimerCode()" style="display:none">Supprimer le code</button></div><button class="sec" onclick="fermerParam()">Fermer</button></div></div><div class="wrap"><div class="card"><h2 style="margin:0;text-align:center">Sonde - Volume - Consommation</h2>
 <table class="tanks"><tr><th>Tank</th><th>Sonde actuel</th><th>Sonde avant</th><th>Consommation</th><th>Restant</th></tr><tbody id="tanksBody"></tbody></table>
 <div class="note" id="avantNote"></div>
 <div class="note">Sondes avant remplies depuis l'historique — tu peux les modifier à la main si besoin.</div>
@@ -73,7 +73,7 @@ function codeActif(){return !!localStorage.getItem('tankCodeHash');}
 function demanderSupprHist(){if(!codeActif()){if(confirm('Effacer tout l\'historique ? Pensez à mettre un code dans les paramètres (⚙️) pour verrouiller la suppression.')){faireSupprHist();}return}document.getElementById('codeSuppr').classList.add('ouvert');document.getElementById('codeHist').value='';document.getElementById('codeHist').focus();}
 function annulerSupprHist(){document.getElementById('codeSuppr').classList.remove('ouvert');document.getElementById('codeHist').value='';}
 function validerSupprHist(){if(hashCode(document.getElementById('codeHist').value)===localStorage.getItem('tankCodeHash')){faireSupprHist();}else{alert('Code incorrect.');}}
-function faireSupprHist(){try{localStorage.setItem('tankHist','[]');}catch(e){}try{if(window._rawSet)window._rawSet('tankHistVideAt',String(Date.now()));}catch(e){}annulerSupprHist();afficherHist();reprendreAvant();maj();try{if(window.forcerSynchroSonde)window.forcerSynchroSonde();}catch(e){}}
+function faireSupprHist(){try{localStorage.setItem('tankHist','[]');}catch(e){}try{if(window._rawSet)window._rawSet('tankHistVideAt',String(Date.now()));}catch(e){}annulerSupprHist();afficherHist();reprendreAvant();maj();}
 function renderTankEdit(){let liste=document.getElementById('tankEditListe');liste.innerHTML=tankConfig.map(tk=>'<div class="tank-edit-row"><input data-key="'+tk.key+'" value="'+tk.nom.replace(/"/g,'&quot;')+'"><span class="typ">'+(tk.type==='cm'?'cm':'Litres')+'</span><button class="sec" onclick="supprimerTank(\''+tk.key+'\')">Supprimer</button></div>'+(tk.type==='cm'?'<div class="table-zone"><label>Table de sondage de '+tk.nom+' — une ligne : cm puis volume en m3 (vide = table de TANK 6)</label><textarea data-table-key="'+tk.key+'" rows="4">'+tableVersTexte(tk.table)+'</textarea></div>':'')).join('');}
 function deverrouillerTanks(){let msg=document.getElementById('tankCodeMsg');if(!codeActif()){msg.textContent='Définissez d\'abord un code en bas des paramètres (code de suppression).';msg.className='msg err';return}if(hashCode(document.getElementById('codeTanks').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Code incorrect.';msg.className='msg err';return}msg.textContent='Déverrouillé : vous pouvez modifier, supprimer ou ajouter des tanks.';msg.className='msg ok';document.getElementById('tankEdit').style.display='block';renderTankEdit();}
 function basculerNouvelleTable(){document.getElementById('nouvelleTableZone').style.display=(document.getElementById('nouveauTankType').value==='cm'?'block':'none');}
@@ -85,143 +85,36 @@ function fermerParam(){nomDeverrouille=false;document.getElementById('paramOverl
 function enregistrerCode(){let msg=document.getElementById('paramMsg');let nv=document.getElementById('nouveauCode').value,cf=document.getElementById('confirmCode').value;if(codeActif()&&hashCode(document.getElementById('ancienCode').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Ancien code incorrect.';msg.className='msg err';return}if(!nv||nv.length<4){msg.textContent='Le code doit avoir au moins 4 chiffres.';msg.className='msg err';return}if(nv!==cf){msg.textContent='Les deux codes ne correspondent pas.';msg.className='msg err';return}localStorage.setItem('tankCodeHash',hashCode(nv));msg.textContent='Code enregistré. La suppression de l\'historique est verrouillée.';msg.className='msg ok';document.getElementById('nouveauCode').value='';document.getElementById('confirmCode').value='';document.getElementById('ancienCode').value='';ouvrirParam();}
 function supprimerCode(){let msg=document.getElementById('paramMsg');if(hashCode(document.getElementById('ancienCode').value)!==localStorage.getItem('tankCodeHash')){msg.textContent='Ancien code incorrect.';msg.className='msg err';return}localStorage.removeItem('tankCodeHash');msg.textContent='Code supprimé. La suppression n\'est plus verrouillée.';msg.className='msg ok';ouvrirParam();}
 document.getElementById('paramOverlay').addEventListener('click',e=>{if(e.target.id==='paramOverlay')fermerParam();});
-renderTanks();afficherNavire();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){if(r.waiting){r.waiting.postMessage({type:'SKIP_WAITING'});}}).catch(function(){});});var _majSW=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_majSW)return;_majSW=true;});}</script><script>window.addEventListener('online',function(){var e=document.getElementById('syncEtat');if(e)e.textContent='\u2601\uFE0F De retour en ligne — synchro en cours...';});window.addEventListener('offline',function(){var e=document.getElementById('syncEtat');if(e)e.textContent='\u26A0\uFE0F Hors-ligne — tes donn\u00E9es restent enregistr\u00E9es ici, elles partiront au retour du r\u00E9seau.';});</script>
+renderTanks();afficherNavire();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){if(r.waiting){r.waiting.postMessage({type:'SKIP_WAITING'});}}).catch(function(){});});var _majSW=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_majSW)return;_majSW=true;});}</script><script>;;</script>
 <script>
-window.ORDRE_CANON={'TANK 6':0,'SETTLING':1,'ME':2,'AE':3};
-window.trierCanon=function(arr){
-  if(!Array.isArray(arr)) return arr;
-  return arr.slice().sort(function(a,b){
-    var na=a&&a.nom?a.nom:''; var nb=b&&b.nom?b.nom:'';
-    var oa=window.ORDRE_CANON[na]; if(oa===undefined)oa=99;
-    var ob=window.ORDRE_CANON[nb]; if(ob===undefined)ob=99;
-    return oa-ob;
-  });
-};
-window.reparerPermutation=function(){
+// SONDE SANS SYNCHRO - LOCAL SEUL
+(function(){
+  var ORDRE={'TANK 6':0,'SETTLING':1,'ME':2,'AE':3};
+  function trier(arr){
+    if(!Array.isArray(arr)) return arr;
+    return arr.slice().sort(function(a,b){
+      var oa=ORDRE[a&&a.nom?a.nom:'']; if(oa===undefined)oa=99;
+      var ob=ORDRE[b&&b.nom?b.nom:'']; if(ob===undefined)ob=99;
+      return oa-ob;
+    });
+  }
   try{
     var c=JSON.parse(localStorage.getItem('tankConfig')||'null');
     if(Array.isArray(c)&&c.length){
-      var trie=window.trierCanon(c);
-      var deja=JSON.stringify(c)===JSON.stringify(trie);
-      if(!deja){
-        // On répare sans déclencher de synchro (rawSet) pour couper la boucle
-        if(window._rawSet) window._rawSet('tankConfig', JSON.stringify(trie));
-        else localStorage.setItem('tankConfig', JSON.stringify(trie));
+      var trie=trier(c);
+      if(JSON.stringify(c)!==JSON.stringify(trie)){
+        localStorage.setItem('tankConfig', JSON.stringify(trie));
         try{tankConfig=trie;}catch(e){}
-        console.log('Permutation réparée : ME remis avant AE');
       }
     }
-    // Historique aussi : chaque entrée remet ME avant AE
     var h=JSON.parse(localStorage.getItem('tankHist')||'[]');
     if(Array.isArray(h)&&h.length){
       var change=false;
-      h.forEach(function(en){ if(en&&Array.isArray(en.tanks)){ var tr=window.trierCanon(en.tanks); if(JSON.stringify(en.tanks)!==JSON.stringify(tr)){en.tanks=tr; change=true;} } });
-      if(change){
-        if(window._rawSet) window._rawSet('tankHist', JSON.stringify(h));
-        else localStorage.setItem('tankHist', JSON.stringify(h));
-      }
+      h.forEach(function(en){ if(en&&Array.isArray(en.tanks)){ var tr=trier(en.tanks); if(JSON.stringify(en.tanks)!==JSON.stringify(tr)){en.tanks=tr; change=true;} } });
+      if(change) localStorage.setItem('tankHist', JSON.stringify(h));
     }
-  }catch(e){console.warn('Réparation permutation:',e);}
-};
-</script>
-<!-- FIREBASE SONDE GO - SYNC V4 CORRIGE (marche en local + GitHub) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script>
-(function(){
-var firebaseConfig={apiKey:"AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",authDomain:"sonde-go.firebaseapp.com",projectId:"sonde-go",storageBucket:"sonde-go.firebasestorage.app",messagingSenderId:"110764094911",appId:"1:110764094911:web:005259a75eb0d75c0fdd0a"};
-var CLEFS=['tankHist','tankHistVideAt','tankConfig','tankNavire','tankCodeHash'];
-var db=null, cloudDoc=null, applicationEnCours=false, dernierCloudRecu=0, dernierEnvoi=0;
-function etat(txt){var el=document.getElementById('syncEtat'); if(el) el.textContent=txt;}
-function lireLocal(){var o={}; CLEFS.forEach(function(k){try{var v=localStorage.getItem(k); if(v!==null){ if(k==='tankConfig'&&window.trierCanon){try{var cc=JSON.parse(v); if(Array.isArray(cc)) v=JSON.stringify(window.trierCanon(cc));}catch(e){}} if(k==='tankHist'&&window.trierCanon){try{var hh=JSON.parse(v); if(Array.isArray(hh)){hh.forEach(function(en){if(en&&Array.isArray(en.tanks))en.tanks=window.trierCanon(en.tanks);}); v=JSON.stringify(hh);}}catch(e){}} o[k]=v; } else if(k==='tankHist') o[k]='[]'; else o[k]='';}catch(e){}}); return o;}
-function localSyncAt(){try{return parseInt(localStorage.getItem('tankSyncAt')||'0',10)||0;}catch(e){return 0;}}
-function marquerLocal(){try{if(window._rawSet)window._rawSet('tankSyncAt', String(Date.now()));else localStorage.setItem('tankSyncAt', String(Date.now()));}catch(e){}}
-function appliquerCloud(data){
-  if(!data||!data.donnees) return;
-  var ts=data.updatedAt||0;
-  if(ts<=dernierCloudRecu) return;
-  if(ts===dernierEnvoi) return; // c'est notre propre envoi
-  // Ne pas ecraser un local plus recent que le cloud
-  if(localSyncAt()>ts && localSyncAt()-ts>2000){
-    console.log('Cloud plus vieux que local, on garde le local et on le renvoie');
-    setTimeout(function(){pousserCloud(true);},500);
-    return;
-  }
-  dernierCloudRecu=ts;
-  applicationEnCours=true;
-  var d=data.donnees;
-  // Fusion historique : on garde local + cloud, sans doublons, au lieu d'écraser
-  try{
-    if(d['tankHist']!==undefined){
-      var localH=[]; try{localH=JSON.parse(localStorage.getItem('tankHist')||'[]');}catch(e){localH=[];}
-      var cloudH=[]; try{cloudH=JSON.parse(d['tankHist']||'[]');}catch(e){cloudH=[];}
-      var videAt=0; try{videAt=parseInt(localStorage.getItem('tankHistVideAt')||'0',10)||0; var cv=parseInt(d['tankHistVideAt']||'0',10)||0; if(cv>videAt)videAt=cv;}catch(e){}
-      var vu={}; var fusion=[];
-      localH.concat(cloudH).forEach(function(en){var cle=en.date+'|'+JSON.stringify(en.tanks||[]);if(!vu[cle]){vu[cle]=1;var ed=0;try{ed=new Date(en.date).getTime();}catch(e){}if(videAt&&ed&&ed<videAt-2000){return;}fusion.push(en);}});
-      fusion.forEach(function(en){if(en&&Array.isArray(en.tanks)&&window.trierCanon)en.tanks=window.trierCanon(en.tanks);});
-      fusion.sort(function(a,b){return (new Date(b.date)-new Date(a.date))||0;});
-      fusion=fusion.slice(0,50);
-      window._rawSet('tankHist', JSON.stringify(fusion));
-      d['tankHist']=JSON.stringify(fusion);
-    }
-  }catch(e){console.warn('Fusion hist:',e);}
-  CLEFS.forEach(function(k){try{if(k==='tankHist'){/* déjà fusionné ci-dessus */}else if(d[k]!==undefined&&d[k]!==null&&d[k]!==''){ var vv=d[k]; if(k==='tankConfig'&&window.trierCanon){try{var cc2=JSON.parse(vv); if(Array.isArray(cc2)) vv=JSON.stringify(window.trierCanon(cc2));}catch(e){}} window._rawSet(k,vv);} else if(k==='tankHist') window._rawSet(k,'[]'); else window._rawRemove(k);}catch(e){}});
-  try{
-    try{var c=JSON.parse(localStorage.getItem('tankConfig')||'null'); if(Array.isArray(c)&&c.length) tankConfig=c;}catch(e){}
-    if(typeof renderTanks==='function') renderTanks();
-    if(typeof afficherNavire==='function') afficherNavire();
-    if(typeof afficherHist==='function') afficherHist();
-    if(typeof reprendreAvant==='function') reprendreAvant();
-    if(typeof maj==='function') maj();
   }catch(e){}
-  setTimeout(function(){applicationEnCours=false;},600);
-  etat('☁️ Reçu de l\u2019autre appareil '+new Date(ts).toLocaleTimeString('fr-FR')+' — local '+new Date(localSyncAt()).toLocaleTimeString('fr-FR'));
-}
-async function pousserCloud(force){
-  if(!db||!cloudDoc||applicationEnCours) return;
-  var ts=Date.now(); dernierEnvoi=ts;
-  try{await cloudDoc.set({donnees:lireLocal(),updatedAt:ts}); dernierCloudRecu=ts; etat('☁️ Synchronisé '+new Date(ts).toLocaleTimeString('fr-FR'));}
-  catch(e){console.warn('Push Firebase:',e); etat('⚠️ Envoi échoué : '+e.message+' — clique sur Forcer synchro');}
-}
-window.forcerSynchroSonde=function(){marquerLocal();if(applicationEnCours){setTimeout(function(){pousserCloud(true);},700);}else{pousserCloud(true);}};
-// Bouton visible pour forcer
-function ajouterBouton(){
-  if(document.getElementById('btnForcerSync')) return;
-  var b=document.createElement('button');
-  b.id='btnForcerSync'; b.textContent='🔄 Forcer synchro';
-  b.style.cssText='display:block;margin:6px auto;padding:6px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px;cursor:pointer';
-  b.onclick=function(){window.forcerSynchroSonde();};
-  var el=document.getElementById('syncEtat'); if(el&&el.parentNode) el.parentNode.insertBefore(b, el.nextSibling);
-  else document.body.insertBefore(b, document.body.firstChild);
-}
-window._rawSet=localStorage.setItem.bind(localStorage);
-window._rawRemove=localStorage.removeItem.bind(localStorage);
-localStorage.setItem=function(k,v){
-  window._rawSet(k,v);
-  if(CLEFS.includes(k)&&!applicationEnCours){ marquerLocal(); clearTimeout(window._tSync); window._tSync=setTimeout(function(){pousserCloud(false);},800); }
-};
-localStorage.removeItem=function(k){
-  window._rawRemove(k);
-  if(CLEFS.includes(k)&&!applicationEnCours){ marquerLocal(); clearTimeout(window._tSync); window._tSync=setTimeout(function(){pousserCloud(false);},800); }
-};
-try{
-  if(typeof firebase==='undefined'){ etat('⚠️ Firebase non chargé — vérifie ta connexion'); return; }
-  try{if(window.reparerPermutation)window.reparerPermutation();}catch(e){}
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  try{ if(db.enablePersistence) db.enablePersistence({synchronizeTabs:true}).catch(function(e){ console.warn('Persistence Firestore:', e.code||e.message); }); }catch(e){ console.warn('Persistence Firestore:', e); }
-  cloudDoc=db.collection('sonde-go').doc('principal');
-  etat('☁️ Synchro Firebase active');
-  ajouterBouton();
-  // Lecture initiale : si le cloud est plus recent, on le prend
-  cloudDoc.get().then(function(snap){
-    if(snap.exists){ appliquerCloud(snap.data()); }
-    else { pousserCloud(true); }
-  }).catch(function(e){console.warn(e);});
-  // Ecoute en temps reel
-  cloudDoc.onSnapshot(function(snap){ if(snap.exists) appliquerCloud(snap.data()); }, function(e){etat('⚠️ Erreur synchro : '+e.message);});
-}catch(e){ console.warn(e); etat('⚠️ Firebase erreur : '+e.message); }
-window.addEventListener('online', function(){setTimeout(function(){if(!cloudDoc)return;cloudDoc.get().then(function(snap){if(snap.exists){var dd=snap.data();var cts=dd.updatedAt||0;if(cts>localSyncAt()){appliquerCloud(dd);}else{pousserCloud(true);}}else{pousserCloud(true);}}).catch(function(){pousserCloud(true);});},500);});
 })();
 </script>
+<script>try{var el=document.getElementById('syncEtat'); if(el){el.textContent='📱 Local seul — sans synchro'; el.style.opacity='0.7';}}catch(e){}</script>
 </body></html>
