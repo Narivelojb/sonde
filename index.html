@@ -161,15 +161,34 @@ function exporterPDFHist(idx){
   var lignes=normaliserEntree(e).map(function(x){
     var rt=x.restantTxt||'-';
     if(!x.restantTxt){
-      if(x.type==='cm'){ var tkP=null; try{tkP=(typeof tankConfig!=='undefined'?tankConfig.find(function(k){return k&&k.nom===x.nom;}) : null);}catch(err){} var THP=(tkP&&tkP.table&&tkP.table.length>=2)?tkP.table:DATA; var rr=(!isNaN(Number(x.ap))?interpAvec(THP,Number(x.ap)/100):null); rt=rr?fmt(rr.vol)+' m3 ('+fmtL(rr.vol*1000)+' L)':'-'; }
+      if(x.type==='cm'){ var tkP=null; try{tkP=(typeof tankConfig!=='undefined'?tankConfig.find(function(k){return k&&k.nom===x.nom;}) : null);}catch(err){} var THP=(function(){ var nnp=String(x.nom||'').toUpperCase(); if(nnp.indexOf('AFT')>=0) return TABLE_FW_AFT; if(nnp.indexOf('STERN')>=0) return TABLE_FW_STERN; return (tkP&&tkP.table&&tkP.table.length>=2)?tkP.table:DATA; })(); var rr=(!isNaN(Number(x.ap))?interpAvec(THP,Number(x.ap)/100):null); rt=rr?fmt(rr.vol)+' m3 ('+fmtL(rr.vol*1000)+' L)':'-'; }
       else { rt=fmtL(Number(x.ap)||0)+' L'; }
     }
-    return '<tr><td>'+x.nom+'</td><td>'+x.av+(x.type==='cm'?' cm':' L')+'</td><td>'+x.ap+(x.type==='cm'?' cm':' L')+'</td><td>'+x.txt+'</td><td>Restant : '+rt+'</td></tr>';
+    return '<tr><td>'+x.nom+'</td><td>'+x.av+(x.type==='cm'?' cm':' L')+'</td><td>'+x.ap+(x.type==='cm'?' cm':' L')+'</td><td>'+x.txt.replace(/^=\s*/,'')+'</td><td>'+rt+'</td></tr>';
   }).join('');
   var totalRestant=e.totalRestantTxt||'';
   var w=window.open('','_blank');
   if(!w){ alert('Autorise les fenêtres pop-up pour enregistrer le PDF.'); return; }
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Historique - '+e.date+'</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0}h2{font-size:14px;color:#555;margin:4px 0 16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:8px;text-align:left;font-size:13px}th{background:#eee}.total{font-weight:700;margin-top:12px}</style></head><body><h1>REST ON BOARD</h1><h2>'+(navire?navire+' — ':'')+e.date+'</h2><table><tr><th>Tank</th><th>Sonde avant</th><th>Sonde actuel</th><th>Consommation</th><th>Restant</th></tr>'+lignes+'</table><p class="total">Cons. totale : '+(e.total||'')+'</p><p class="total">Restant total : '+totalRestant+'</p><script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Historique - '+e.date+'</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0}h2{font-size:14px;color:#555;margin:4px 0 16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:8px;text-align:left;font-size:13px}th{background:#eee}.total{font-weight:700;margin:2px 0}.grp{color:#ff8c00;font-size:15px;margin:14px 0 2px}</style></head><body><h1>REST ON BOARD</h1><h2>'+(navire?navire+' — ':'')+e.date+'</h2><table><tr><th>Tanks</th><th>Sonde AV</th><th>Sonde AP</th><th>Conso</th><th>Restant</th></tr>'+lignes+'</table>'+(function(){
+    var gg={GASOIL:{conso:0,restant:0,vu:false},OIL:{conso:0,restant:0,vu:false},FRESH:{conso:0,restant:0,vu:false}};
+    if(e.groupes&&e.groupes.GASOIL){ gg=e.groupes; }
+    else {
+      (e.tanks||[]).forEach(function(xx,ii){
+        var g='GASOIL'; var nm=String(xx.nom||'').toUpperCase();
+        if(nm.indexOf('AFT')>=0||nm.indexOf('STERN')>=0||nm.indexOf('FRESH')>=0||nm.indexOf('WATER')>=0) g='FRESH';
+        else if(nm.indexOf('OIL')>=0) g='OIL';
+        else if((e.tanks||[]).length>=7){ if(ii>=(e.tanks||[]).length-2) g='FRESH'; else if(ii===4) g='OIL'; }
+        var cc=0; try{ if(xx.type==='cm'){ var THq=null; try{var tkq=(typeof tankConfig!=='undefined'?tankConfig.find(function(k){return k&&k.nom===xx.nom;}) : null);}catch(err){} THq=(function(){ var nnq=String(xx.nom||'').toUpperCase(); if(nnq.indexOf('AFT')>=0) return TABLE_FW_AFT; if(nnq.indexOf('STERN')>=0) return TABLE_FW_STERN; return (tkq&&tkq.table&&tkq.table.length>=2)?tkq.table:DATA; })(); var raQ=interpAvec(THq,Number(xx.av)/100); var rQ=interpAvec(THq,Number(xx.ap)/100); if(raQ&&rQ){ cc=(raQ.vol-rQ.vol)*1000; gg[g].restant+=rQ.vol*1000; } } else { try{ cc=consoLitres(xx.av,xx.ap).val; }catch(err){ cc=0; } gg[g].restant+=Number(xx.ap)||0; } }catch(err){}
+        gg[g].conso+=cc; gg[g].vu=true;
+      });
+    }
+    function fmtQ(c,r){ return {c:(c<0?'Soutage : ':'')+fmt(Math.abs(c)/1000)+' m3 ('+fmtL(Math.abs(c))+' L)', r:fmt(r/1000)+' m3 ('+fmtL(r)+' L)'}; }
+    var o='';
+    if(gg.GASOIL.vu){ var fq1=fmtQ(gg.GASOIL.conso,gg.GASOIL.restant); o+='<h3 class="grp">GASOIL</h3><p class="total">Cons. Gasoil : '+fq1.c+'</p><p class="total">Restant Gasoil : '+fq1.r+'</p>'; }
+    if(gg.OIL.vu){ var fq2=fmtQ(gg.OIL.conso,gg.OIL.restant); o+='<h3 class="grp">OIL</h3><p class="total">Cons. Oil : '+fq2.c+'</p><p class="total">Restant Oil : '+fq2.r+'</p>'; }
+    if(gg.FRESH.vu){ var fq3=fmtQ(gg.FRESH.conso,gg.FRESH.restant); o+='<h3 class="grp">FRESH WATER</h3><p class="total">Cons. Fresh : '+fq3.c+'</p><p class="total">Restant Fresh : '+fq3.r+'</p>'; }
+    return o;
+  })()+'<script>window.onload=function(){window.print();}<\/script></body></html>');
   w.document.close();
 }
 
