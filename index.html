@@ -31,13 +31,12 @@ body.clair .iconbtn{background:#fff;color:#0f172a;border-color:#94a3b8}
 </style></head><body>
 <header><h1><img src="icon.png" onerror="this.style.display='none'"><span id="nomNavire">REST ON BOARD</span></h1>
 <span class="dateheure" id="dateHeure"></span>
-<span id="etatSync"><span class="pill offline">● HORS LIGNE</span></span>
+<span id="etatSync" onclick="pousserCloud()" title="Cliquer pour synchroniser" style="cursor:pointer"><span class="pill sync">● CONNEXION…</span></span>
 <button class="iconbtn" onclick="basculerTheme()">🌙</button>
 <button class="iconbtn" onclick="ouvrirParam()">⚙</button></header>
-
 <div class="overlay" id="paramOverlay"><div class="param">
 <h3>⚙ Paramètres</h3>
-<p class="note">Le code est le même sur tous les appareils une fois synchronisé. Utilise <b>trim()</b> : les espaces avant/après sont ignorés.</p>
+<p class="note">Le code est le même sur tous les appareils une fois synchronisé.</p>
 <label>Nom du navire / société</label>
 <div id="nomVerrouille"><input id="codeNom" type="password" inputmode="numeric" placeholder="Code"><button onclick="deverrouillerNom()">Déverrouiller</button><div class="msg" id="nomCodeMsg"></div></div>
 <div id="nomEdit" style="display:none"><input id="nomNavireInput" type="text" placeholder="Ex : MV ..."><button onclick="enregistrerNom()">Enregistrer le nom</button><div class="msg" id="nomMsg"></div></div>
@@ -47,7 +46,7 @@ body.clair .iconbtn{background:#fff;color:#0f172a;border-color:#94a3b8}
 <div id="tankEdit" style="display:none"><div id="tankEditListe"></div>
 <label>Nouveau tank</label><input id="nouveauTankNom" type="text" placeholder="Nom du nouveau tank">
 <label>Type</label><select id="nouveauTankType" onchange="basculerNouvelleTable()"><option value="litres">Litres</option><option value="cm">cm (table)</option></select>
-<div id="nouvelleTableZone" style="display:none"><label>Table (cm puis volume m3, une ligne par point)</label><textarea id="nouvelleTable" rows="4" placeholder="0 0&#10;50 5&#10;100 10"></textarea><div class="note">Vide = table de TANK 6.</div></div>
+<div id="nouvelleTableZone" style="display:none"><label>Table (cm puis volume m3, une ligne par point)</label><textarea id="nouvelleTable" rows="4" placeholder="0 0"></textarea><div class="note">Vide = table de TANK 6.</div></div>
 <button onclick="ajouterTank()">Ajouter un tank</button><button onclick="enregistrerNomsTanks()">Enregistrer les noms</button><div class="msg" id="tankEditMsg"></div></div>
 <hr>
 <h3>Les produits</h3>
@@ -66,20 +65,10 @@ body.clair .iconbtn{background:#fff;color:#0f172a;border-color:#94a3b8}
 <input id="confirmCode" type="password" inputmode="numeric" placeholder="Confirmer le nouveau code"><div class="msg" id="paramMsg"></div>
 <button onclick="enregistrerCode()">Enregistrer le code</button><button class="sec" id="btnSupprCode" onclick="supprimerCode()" style="display:none">Supprimer le code</button></div>
 <hr>
-<h3>🌐 Synchronisation Online / Offline</h3>
-<p class="note">Offline = tout marche sans internet (données en local). Online = dès qu'internet revient, les données partent dans le cloud et arrivent sur l'autre appareil.<br>1. Mets la même config Firebase sur les 2 appareils.<br>2. Mets le même <b>ID bateau</b> sur les 2 appareils.</p>
-<label>ID bateau (même sur tous les appareils)</label><input id="syncBoatId" value="BALTIC-TRADER" placeholder="Ex : BALTIC-TRADER">
-<label>Firebase config (colle ton config JSON ici, une seule fois)</label><textarea id="firebaseCfg" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-<button onclick="sauverSyncConfig()">Enregistrer config sync + connecter</button>
-<button class="sec" onclick="forcerSyncMaintenant()">🔄 Synchroniser maintenant</button>
 <button class="sec" onclick="exporterDonnees()">⬇ Exporter mes données (JSON)</button>
-<div class="msg" id="syncMsg"></div>
-<p class="note" id="syncInfo"></p>
 <button class="sec" onclick="fermerParam()">Fermer</button></div></div>
-
 <div class="wrap"><div class="card">
 <h2 style="margin:0 0 8px;text-align:center">REST ON BOARD</h2>
-<p class="note" style="text-align:center" id="syncStatut">Mode : local — en attente de config Firebase pour la sync.</p>
 <button id="btnOuvrirSondes" style="display:none" onclick="ouvrirSondes()">Ouvrir les sondes ▶</button>
 <div id="sondesZone"><button id="btnFermerSondes" class="sec" onclick="fermerSondes()">Fermer les sondes ▲</button>
 <table class="tanks"><tr><th>Tank</th><th>Sonde actuel</th><th>Sonde avant</th><th>Consommation</th><th>Restant</th></tr><tbody id="tanksBody"></tbody></table>
@@ -88,16 +77,13 @@ body.clair .iconbtn{background:#fff;color:#0f172a;border-color:#94a3b8}
 <button id="btnOuvrirTotaux" onclick="ouvrirTotaux()">Ouvrir les totaux ▶</button>
 <div id="totauxZone" style="display:none"><button id="btnFermerTotaux" class="sec" onclick="fermerTotaux()">Fermer les totaux ▲</button><div id="totauxContenu"></div></div>
 <div class="warn" id="warn"></div>
-
 <div style="margin-top:16px;border-top:1px solid #334155;padding-top:10px"><h3 id="titreHist" style="cursor:pointer" onclick="basculerHist()">Historique ▶</h3>
 <div id="histContenu" style="display:none"><ul id="histListe" style="list-style:none;margin:0;padding:0"></ul>
 <div id="codeSuppr" style="display:none;gap:8px;margin-top:8px"><input id="codeHist" type="password" inputmode="numeric" placeholder="Code"><button onclick="validerSupprHist()">Valider</button><button class="sec" onclick="annulerSupprHist()">Annuler</button></div>
 <button id="btnEffacerHist" class="sec" onclick="demanderSupprHist()">Effacer l'historique</button></div></div>
-
 <div style="margin-top:14px"><h3 id="titreDiag" style="cursor:pointer" onclick="basculerDiag()">Diagramme d'évolution ▶</h3>
 <div id="diagContenu" style="display:none"><select id="selProduitDiag" onchange="dessinerDiag()"></select><div class="diag"><canvas id="canvasDiag" width="700" height="300"></canvas></div><div id="diagLegende" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px"></div><div id="diagMsg" class="note"></div></div></div>
 </div></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -195,39 +181,36 @@ function demanderSupprHist(){if(!codeActif()){if(confirm('Effacer tout l’histo
 function annulerSupprHist(){document.getElementById('codeSuppr').style.display='none';document.getElementById('codeHist').value=''}
 function validerSupprHist(){if(hashCode(document.getElementById('codeHist').value)===localStorage.getItem('tankCodeHash'))faireSupprHist();else alert('Code incorrect.')}
 function faireSupprHist(){localStorage.setItem('tankHist','[]');marquerModif();annulerSupprHist();afficherHist();reprendreAvant();maj()}
-function ouvrirParam(){let actif=codeActif();document.getElementById('paramEtat').textContent=actif?'🔒 Un code est déjà défini sur CET appareil.':'🔓 Aucun code défini sur CET appareil : la suppression n’est pas verrouillée.';document.getElementById('ancienCode').style.display=actif?'block':'none';document.getElementById('btnSupprCode').style.display=actif?'block':'none';document.getElementById('paramMsg').textContent='';document.getElementById('nomMsg').textContent='';document.getElementById('tankCodeMsg').textContent='';document.getElementById('tankEditMsg').textContent='';document.getElementById('codeTanks').value='';document.getElementById('tankEdit').style.display='none';nomDeverrouille=false;document.getElementById('nomVerrouille').style.display='block';document.getElementById('nomEdit').style.display='none';document.getElementById('codeNom').value='';document.getElementById('nomCodeMsg').textContent='';document.getElementById('codeChangeContenu').style.display='none';afficherNavire();try{let c=localStorage.getItem('robFirebaseCfg')||'';document.getElementById('firebaseCfg').value=c;document.getElementById('syncBoatId').value=localStorage.getItem('robBoatId')||'BALTIC-TRADER';document.getElementById('syncInfo').textContent=c?'Config présente. ID bateau : '+(localStorage.getItem('robBoatId')||'BALTIC-TRADER'):'Pas encore de config Firebase.'}catch(e){}document.getElementById('paramOverlay').classList.add('ouvert')}
+function ouvrirParam(){let actif=codeActif();document.getElementById('paramEtat').textContent=actif?'🔒 Un code est déjà défini sur CET appareil.':'🔓 Aucun code défini sur CET appareil : la suppression n’est pas verrouillée.';document.getElementById('ancienCode').style.display=actif?'block':'none';document.getElementById('btnSupprCode').style.display=actif?'block':'none';document.getElementById('paramMsg').textContent='';document.getElementById('nomMsg').textContent='';document.getElementById('tankCodeMsg').textContent='';document.getElementById('tankEditMsg').textContent='';document.getElementById('codeTanks').value='';document.getElementById('tankEdit').style.display='none';nomDeverrouille=false;document.getElementById('nomVerrouille').style.display='block';document.getElementById('nomEdit').style.display='none';document.getElementById('codeNom').value='';document.getElementById('nomCodeMsg').textContent='';document.getElementById('codeChangeContenu').style.display='none';afficherNavire();document.getElementById('paramOverlay').classList.add('ouvert')}
 function fermerParam(){nomDeverrouille=false;document.getElementById('paramOverlay').classList.remove('ouvert');document.getElementById('ancienCode').value='';document.getElementById('nouveauCode').value='';document.getElementById('confirmCode').value=''}
 document.getElementById('paramOverlay').addEventListener('click',e=>{if(e.target.id==='paramOverlay')fermerParam()});
-
-// ENTRÉE = VALIDER partout dans Paramètres + Sondes
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   let el=document.activeElement; if(!el||!el.id)return;
-  let map={'codeNom':deverrouillerNom,'codeTanks':deverrouillerTanks,'codeClassif':deverrouillerClassifications,'codeProduits':deverrouillerProduits,'codeHist':validerSupprHist,'nouveauCode':enregistrerCode,'confirmCode':enregistrerCode,'ancienCode':enregistrerCode,'nouveauTankNom':ajouterTank,'nouvelleClassifNom':ajouterClassification,'syncBoatId':sauverSyncConfig,'firebaseCfg':sauverSyncConfig,'nomNavireInput':enregistrerNom};
+  let map={'codeNom':deverrouillerNom,'codeTanks':deverrouillerTanks,'codeClassif':deverrouillerClassifications,'codeProduits':deverrouillerProduits,'codeHist':validerSupprHist,'nouveauCode':enregistrerCode,'confirmCode':enregistrerCode,'ancienCode':enregistrerCode,'nouveauTankNom':ajouterTank,'nouvelleClassifNom':ajouterClassification,'nomNavireInput':enregistrerNom};
   if(map[el.id]){e.preventDefault();e.stopImmediatePropagation();map[el.id]();return;}
 },true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;let el=document.activeElement;if(!el||!el.id)return;if(el.id.endsWith('Ap')||el.id.endsWith('Av')){e.preventDefault();let inputs=[...document.querySelectorAll('#tanksBody input')];let i=inputs.indexOf(el);if(i>=0&&i<inputs.length-1){inputs[i+1].focus();inputs[i+1].select()}else enregistrerHist()}});
-
-// ===== OFFLINE + ONLINE : Firebase sync =====
+// ===== OFFLINE + ONLINE : Firebase sync, config deja dans le code, rien a remplir =====
+const FIREBASE_CONFIG={apiKey:"AIzaSyD5agKJEVfWJHH1ZKn_HzEcPdXOIvxSurI",authDomain:"sonde-go.firebaseapp.com",projectId:"sonde-go",storageBucket:"sonde-go.firebasestorage.app",messagingSenderId:"110764094911",appId:"1:110764094911:web:005259a75eb0d75c0fdd0a"};
+const SYNC_BOAT='BALTIC-TRADER';
 let db=null,unsub=null,dernierPush=0,enCoursSync=false;
 const CLES=['tankConfig','tankHist','tankNavire','tankCodeHash','listeProduits','tankProduits','sondeTheme'];
 function collecter(){let o={updatedAt:Date.now(),device:localStorage.getItem('robDeviceId')||'appareil-1'};CLES.forEach(k=>{o[k]=localStorage.getItem(k)});return o}
 function appliquerDistant(data){if(!data)return;enCoursSync=true;try{CLES.forEach(k=>{if(data[k]!==undefined&&data[k]!==null)localStorage.setItem(k,data[k]);else localStorage.removeItem(k)});try{tankConfig=JSON.parse(localStorage.getItem('tankConfig')||'null')||tanksDefaut()}catch(e){tankConfig=tanksDefaut()}renderTanks();afficherNavire();appliquerTheme();afficherHist();reprendreAvant();maj()}finally{setTimeout(()=>enCoursSync=false,300)}}
-function majEtatSync(enLigne,texte){document.getElementById('etatSync').innerHTML=enLigne?'<span class="pill online">● EN LIGNE</span>':'<span class="pill offline">● HORS LIGNE</span>';document.getElementById('syncStatut').textContent=texte||(enLigne?'En ligne : synchronisé.':'Hors ligne : tout marche en local, sync dès que internet revient.')}
+function majEtatSync(etat,texte){let el=document.getElementById('etatSync');if(!el)return;el.title=texte||'';if(etat==='ok'){el.innerHTML='<span class="pill online">● SYNCHRONISÉ ✓</span>';}else if(etat==='off'){el.innerHTML='<span class="pill offline">● HORS LIGNE</span>';}else if(etat==='err'){el.innerHTML='<span class="pill offline">● ERREUR SYNC</span>';}else{el.innerHTML='<span class="pill sync">● CONNEXION…</span>';}}
 function marquerModif(){if(enCoursSync)return;try{localStorage.setItem('robDirty','1');localStorage.setItem('robDirtyAt',String(Date.now()))}catch(e){}debouncedPush()}
 let timerPush=null;function debouncedPush(){clearTimeout(timerPush);timerPush=setTimeout(pousserCloud,1200)}
-async function pousserCloud(){if(!db)return;if(!navigator.onLine)return;let boat=(localStorage.getItem('robBoatId')||'BALTIC-TRADER').trim()||'BALTIC-TRADER';try{await db.collection('rob').doc(boat).set(collecter(),{merge:true});localStorage.removeItem('robDirty');majEtatSync(true,'En ligne : synchronisé à '+new Date().toLocaleTimeString('fr-FR'))}catch(e){majEtatSync(navigator.onLine,'Online mais envoi impossible : '+e.message+' — tes données restent en local.')}}
-function ecouterCloud(){if(!db)return;let boat=(localStorage.getItem('robBoatId')||'BALTIC-TRADER').trim()||'BALTIC-TRADER';if(unsub)unsub();unsub=db.collection('rob').doc(boat).onSnapshot(snap=>{if(!snap.exists)return;let data=snap.data();if(!data||!data.updatedAt)return;let localAt=Number(localStorage.getItem('robDirtyAt')||0);if(data.updatedAt>localAt+2000&&localStorage.getItem('robDirty')!=='1'){appliquerDistant(data);majEtatSync(navigator.onLine,'En ligne : données reçues de l’autre appareil.')}}); }
-function initFirebase(){let raw='';try{raw=localStorage.getItem('robFirebaseCfg')||''}catch(e){}if(!raw)return false;let cfg=null;try{cfg=JSON.parse(raw)}catch(e){try{cfg=JSON.parse(raw.replace(/'/g,'"'))}catch(e2){return false}}if(!cfg||!cfg.projectId||!cfg.apiKey)return false;try{if(!firebase.apps.length)firebase.initializeApp(cfg);else if(firebase.apps[0].options.projectId!==cfg.projectId){/* garde la 1ère */}db=firebase.firestore();ecouterCloud();return true}catch(e){console.log(e);return false}}
-function sauverSyncConfig(){let boat=document.getElementById('syncBoatId').value.trim()||'BALTIC-TRADER';let cfgTxt=document.getElementById('firebaseCfg').value.trim();localStorage.setItem('robBoatId',boat);if(cfgTxt)localStorage.setItem('robFirebaseCfg',cfgTxt);if(!localStorage.getItem('robDeviceId'))localStorage.setItem('robDeviceId','appareil-'+Math.random().toString(36).slice(2,6));let ok=initFirebase();let m=document.getElementById('syncMsg');if(ok){m.textContent='Connecté ! Pousse tes données avec « Synchroniser maintenant ».';m.className='msg ok';pousserCloud()}else{m.textContent='Config invalide. Colle le JSON complet de Firebase (apiKey, authDomain, projectId, appId).';m.className='msg err'}}
-function forcerSyncMaintenant(){if(!db){let m=document.getElementById('syncMsg');m.textContent='Pas encore connecté : mets ta config Firebase d’abord.';m.className='msg err';return}pousserCloud();let m=document.getElementById('syncMsg');m.textContent='Synchronisation lancée.';m.className='msg ok'}
+async function pousserCloud(){if(!db){initFirebase();if(!db){majEtatSync('err','Firebase non connecté');return}}if(!navigator.onLine){majEtatSync('off','Hors ligne : données en local');return}try{await db.collection('rob').doc(SYNC_BOAT).set(collecter(),{merge:true});localStorage.removeItem('robDirty');majEtatSync('ok','Synchronisé à '+new Date().toLocaleTimeString('fr-FR'))}catch(e){majEtatSync('err','Envoi impossible : '+e.message)}}
+function ecouterCloud(){if(!db)return;if(unsub)unsub();unsub=db.collection('rob').doc(SYNC_BOAT).onSnapshot(snap=>{if(!snap.exists)return;let data=snap.data();if(!data||!data.updatedAt)return;let localAt=Number(localStorage.getItem('robDirtyAt')||0);if(data.updatedAt>localAt+2000&&localStorage.getItem('robDirty')!=='1'){appliquerDistant(data);majEtatSync('ok','Données reçues de l’autre appareil.')}} ,err=>{majEtatSync('err',err.message)}); }
+function initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();ecouterCloud();return true}catch(e){majEtatSync('err',e.message);return false}}
 function exporterDonnees(){let blob=new Blob([JSON.stringify(collecter(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rob-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
-window.addEventListener('online',()=>{majEtatSync(true,'De retour en ligne : sync…');pousserCloud()});
-window.addEventListener('offline',()=>majEtatSync(false));
+window.addEventListener('online',()=>{majEtatSync('sync','De retour en ligne : sync…');pousserCloud()});
+window.addEventListener('offline',()=>majEtatSync('off'));
 setInterval(()=>{if(db&&navigator.onLine&&localStorage.getItem('robDirty')==='1')pousserCloud()},10000);
 if(!localStorage.getItem('robDeviceId'))localStorage.setItem('robDeviceId','appareil-'+Math.random().toString(36).slice(2,6));
 renderTanks();afficherNavire();appliquerTheme();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();maj();
-let okInit=initFirebase();majEtatSync(navigator.onLine,okInit?'En ligne : connecté à Firebase.':'Hors ligne : tout marche en local. Mets ta config Firebase dans ⚙ pour activer la sync.');
+let okInit=initFirebase();majEtatSync(okInit?'sync':'err',okInit?'Connecté à Firebase.':'Firebase non connecté.');
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body></html>
