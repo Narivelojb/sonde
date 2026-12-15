@@ -191,27 +191,27 @@ document.addEventListener('keydown',e=>{
   if(map[el.id]){e.preventDefault();e.stopImmediatePropagation();map[el.id]();return;}
 },true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;let el=document.activeElement;if(!el||!el.id)return;if(el.id.endsWith('Ap')||el.id.endsWith('Av')){e.preventDefault();let inputs=[...document.querySelectorAll('#tanksBody input')];let i=inputs.indexOf(el);if(i>=0&&i<inputs.length-1){inputs[i+1].focus();inputs[i+1].select()}else enregistrerHist()}});
+// --- SYNC CORRIGEE : ne pousse que si modifie, timeout 8s, 1ere lecture rapide ---
 const FIREBASE_CONFIG={apiKey:"AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",authDomain:"stock-8e896.firebaseapp.com",projectId:"stock-8e896",storageBucket:"stock-8e896.firebasestorage.app",messagingSenderId:"564178126888",appId:"1:564178126888:web:da11aae770b83095074d1d"};
 const SYNC_BOAT='BALTIC-TRADER';
-let db=null,unsub=null,dernierPush=0,enCoursSync=false,dernierRemoteAt=0;
+let db=null,unsub=null,enCoursSync=false,dernierRemoteAt=0,pushEnCours=false;
 const CLES=['tankConfig','tankHist','tankNavire','tankCodeHash','listeProduits','tankProduits','sondeTheme'];
 function collecter(){let o={updatedAt:Date.now(),device:localStorage.getItem('robDeviceId')||'appareil-1'};CLES.forEach(k=>{o[k]=localStorage.getItem(k)});return o}
 function appliquerDistant(data){if(!data)return;enCoursSync=true;try{CLES.forEach(k=>{if(data[k]!==undefined&&data[k]!==null)localStorage.setItem(k,data[k]);else localStorage.removeItem(k)});try{tankConfig=JSON.parse(localStorage.getItem('tankConfig')||'null')||tanksDefaut()}catch(e){tankConfig=tanksDefaut()}renderTanks();afficherNavire();appliquerTheme();afficherHist();reprendreAvant();maj()}finally{setTimeout(()=>enCoursSync=false,300)}}
 function majEtatSync(etat,texte){let el=document.getElementById('etatSync');if(!el)return;el.title=texte||'';if(etat==='ok'){el.innerHTML='<span class="pill online">● SYNCHRONISÉ ✓</span>';}else if(etat==='off'){el.innerHTML='<span class="pill offline">● HORS LIGNE</span>';}else if(etat==='err'){el.innerHTML='<span class="pill offline">● ERREUR SYNC</span>';}else{el.innerHTML='<span class="pill sync">● CONNEXION…</span>';}}
 function marquerModif(){if(enCoursSync)return;try{localStorage.setItem('robDirty','1');localStorage.setItem('robDirtyAt',String(Date.now()))}catch(e){}debouncedPush()}
-let timerPush=null;function debouncedPush(){clearTimeout(timerPush);timerPush=setTimeout(pousserCloud,1200)}
+let timerPush=null;function debouncedPush(){clearTimeout(timerPush);timerPush=setTimeout(pousserCloud,800)}
 let timerRetrySync=null;
-function planifierRetrySync(delai){clearTimeout(timerRetrySync);timerRetrySync=setTimeout(()=>{if(!navigator.onLine){majEtatSync('off','Hors ligne');planifierRetrySync(5000);return;}majEtatSync('sync','Nouvelle tentative de sync…');initFirebase();if(localStorage.getItem('robDirty')==='1')pousserCloud();},delai||5000);}
-async function pousserCloud(){if(!db){initFirebase();if(!db){planifierRetrySync(5000);return;}}if(!navigator.onLine){majEtatSync('off','Hors ligne : données en local');planifierRetrySync(5000);return;}try{await db.collection('rob').doc(SYNC_BOAT).set(collecter(),{merge:true});localStorage.removeItem('robDirty');majEtatSync('ok','Synchronisé à '+new Date().toLocaleTimeString('fr-FR'))}catch(e){majEtatSync('sync','Sync en cours… nouvelle tentative automatique');planifierRetrySync(5000);}}
-function ecouterCloud(){if(!db)return;if(unsub)try{unsub();}catch(e){}unsub=db.collection('rob').doc(SYNC_BOAT).onSnapshot(snap=>{if(!snap.exists)return;let data=snap.data();if(!data||!data.updatedAt)return;if(data.updatedAt<=dernierRemoteAt)return;dernierRemoteAt=data.updatedAt;if(data.device===localStorage.getItem('robDeviceId'))return;appliquerDistant(data);localStorage.removeItem('robDirty');majEtatSync('ok','Données reçues de l’autre appareil.')} ,err=>{majEtatSync('sync','Reconnexion automatique…');planifierRetrySync(5000);});}
-function initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();ecouterCloud();return true}catch(e){majEtatSync('sync','Reconnexion automatique…');planifierRetrySync(5000);return false}}
+function planifierRetrySync(delai){clearTimeout(timerRetrySync);timerRetrySync=setTimeout(()=>{if(!navigator.onLine){majEtatSync('off','Hors ligne');planifierRetrySync(5000);return;}if(localStorage.getItem('robDirty')==='1')pousserCloud();},delai||5000);}
+async function pousserCloud(){if(pushEnCours)return;if(!db){initFirebase();if(!db){planifierRetrySync(5000);return;}}if(!navigator.onLine){majEtatSync('off','Hors ligne');planifierRetrySync(5000);return;}if(localStorage.getItem('robDirty')!=='1')return;pushEnCours=true;majEtatSync('sync','Sync en cours…');try{await Promise.race([db.collection('rob').doc(SYNC_BOAT).set(collecter(),{merge:true}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);localStorage.removeItem('robDirty');majEtatSync('ok','Synchronisé à '+new Date().toLocaleTimeString('fr-FR'))}catch(e){majEtatSync('err','Erreur sync — nouvel essai auto');planifierRetrySync(4000);}finally{pushEnCours=false;}}
+function ecouterCloud(){if(!db)return;if(unsub)try{unsub();}catch(e){}unsub=db.collection('rob').doc(SYNC_BOAT).onSnapshot(snap=>{if(!snap.exists)return;let data=snap.data();if(!data||!data.updatedAt)return;if(data.updatedAt<=dernierRemoteAt)return;dernierRemoteAt=data.updatedAt;if(data.device===localStorage.getItem('robDeviceId'))return;appliquerDistant(data);localStorage.removeItem('robDirty');majEtatSync('ok','Données reçues de l’autre appareil.');},err=>{majEtatSync('sync','Reconnexion auto…');planifierRetrySync(5000);});}
+function initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();db.collection('rob').doc(SYNC_BOAT).get().then(snap=>{if(snap.exists){let d=snap.data();if(d&&d.updatedAt){dernierRemoteAt=d.updatedAt;if(d.device!==localStorage.getItem('robDeviceId'))appliquerDistant(d);}}majEtatSync('ok','Connecté');}).catch(()=>{});ecouterCloud();return true}catch(e){majEtatSync('sync','Reconnexion auto…');planifierRetrySync(5000);return false}}
 function exporterDonnees(){let blob=new Blob([JSON.stringify(collecter(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rob-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
-window.addEventListener('online',()=>{majEtatSync('sync','De retour en ligne : sync…');pousserCloud()});
+window.addEventListener('online',()=>{majEtatSync('sync','De retour en ligne…');pousserCloud();});
 window.addEventListener('offline',()=>majEtatSync('off'));
-setInterval(()=>{if(navigator.onLine)pousserCloud()},15000);
 if(!localStorage.getItem('robDeviceId'))localStorage.setItem('robDeviceId','appareil-'+Math.random().toString(36).slice(2,6));
 renderTanks();afficherNavire();appliquerTheme();majDateHeure();setInterval(majDateHeure,1000);afficherHist();reprendreAvant();maj();
-let okInit=initFirebase();majEtatSync(okInit?'sync':'sync',okInit?'Connecté à Firebase.':'Reconnexion automatique…');
+initFirebase();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body></html>
