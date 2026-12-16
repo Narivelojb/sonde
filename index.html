@@ -28,6 +28,20 @@ body.clair input,body.clair select,body.clair textarea{background:#fff;color:#0f
 body.clair .tanks th,body.clair .tanks td{border-color:#cbd5e1}body.clair .note{color:#475569}body.clair .dateheure{color:#0f172a}
 body.clair .iconbtn{background:#fff;color:#0f172a;border-color:#94a3b8}
 .diag canvas{width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;margin-top:8px}
+/* LISIBILITE SONDE - TOUTE L'APPLI, SOMBRE + CLAIR */
+body.clair .conso-cell,body.clair .h-restant,body.clair .save-msg,body.clair .msg.ok,body.clair .tbl tr.conso td{color:#15803d!important}
+body.clair .warn,body.clair .msg.err{color:#b91c1c!important}
+body.clair .pill.online{background:#dcfce7!important;color:#14532d!important}
+body.clair .pill.offline{background:#fee2e2!important;color:#b91c1c!important}
+body.clair .pill.sync{background:#dbeafe!important;color:#1e40af!important}
+body.clair [style*="#94a3b8"],body.clair [style*="#94A3B8"]{color:#475569!important}
+body.clair .tanks input.avant-auto{background:#dcfce7!important;color:#14532d!important}
+body.clair #totauxContenu th{color:#0f172a!important}
+body.clair #diagLegende span{color:#0f172a!important}
+body.clair .diag canvas{background:#fff!important;border-color:#cbd5e1!important}
+body.clair button.sec{background:#334155!important;color:#fff!important}
+body.clair .iconbtn{background:#fff!important;color:#0f172a!important}
+@media print{body,body.clair{background:#fff!important;color:#000!important}body *,body.clair *{background:#fff!important;color:#000!important;border-color:#000!important}}
 </style></head><body>
 <header><h1><img src="icon.png" onerror="this.style.display='none'"><span id="nomNavire">REST ON BOARD</span></h1>
 <span class="dateheure" id="dateHeure"></span>
@@ -106,7 +120,7 @@ let b=document.getElementById('tanksBody');b.innerHTML=tankConfig.map(tk=>'<tr><
 tankConfig.forEach(tk=>{let a=document.getElementById(tk.key+'Av'),p=document.getElementById(tk.key+'Ap');if(a&&saved[tk.key+'Av']!==undefined)a.value=saved[tk.key+'Av'];if(p&&saved[tk.key+'Ap']!==undefined)p.value=saved[tk.key+'Ap'];if(a)a.addEventListener('input',maj);if(p)p.addEventListener('input',maj)})}
 function lireListeProduits(){try{let l=JSON.parse(localStorage.getItem('listeProduits')||'null');if(Array.isArray(l)&&l.length)return l}catch(e){}return [{id:'GASOIL',nom:'GASOIL'},{id:'OIL',nom:'OIL'},{id:'FRESH',nom:'FRESH WATER'}]}
 function nomProduit(id){let l=lireListeProduits();for(let x of l)if(x.id===id)return x.nom;return id}
-function couleurProduit(id){let pal=['#ff8c00','#facc15','#38bdf8','#4ade80','#f472b6','#a78bfa'];let l=lireListeProduits();for(let i=0;i<l.length;i++)if(l[i].id===id)return pal[i%pal.length];return '#ff8c00'}
+function couleurProduit(id){let pal=['#ea580c','#ca8a04','#0284c7','#16a34a','#db2777','#7c3aed'];let l=lireListeProduits();for(let i=0;i<l.length;i++)if(l[i].id===id)return pal[i%pal.length];return '#ea580c'}
 function lireProduitsTanks(){try{let p=JSON.parse(localStorage.getItem('tankProduits')||'{}');return p&&typeof p==='object'?p:{}}catch(e){return{}}}
 function groupeDe(tk,idx){try{let p=lireProduitsTanks();if(tk&&tk.key&&p[tk.key])return p[tk.key]}catch(e){}let n=String(tk.nom||'').toUpperCase();if(n.includes('AFT')||n.includes('STERN')||n.includes('FRESH')||n.includes('WATER'))return 'FRESH';if(n.includes('OIL'))return 'OIL';return 'GASOIL'}
 function consoLitres(av,ap){if(isNaN(av)||isNaN(ap))return null;let c=av-ap;return{val:c,txt:(c<0?'Soutage : ':'')+fmtL(Math.abs(c))+' L'}}
@@ -143,10 +157,10 @@ function basculerHist(){let c=document.getElementById('histContenu');let o=c.sty
 function basculerDiag(){let c=document.getElementById('diagContenu');let o=c.style.display!=='none';c.style.display=o?'none':'block';document.getElementById('titreDiag').textContent=o?'Diagramme d’évolution ▶':'Diagramme d’évolution ▼';if(!o){let s=document.getElementById('selProduitDiag');s.innerHTML='<option value="TOUS">Tous les produits</option>'+lireListeProduits().map(x=>'<option value="'+x.id+'">'+x.nom+'</option>').join('');dessinerDiag()}}
 function dessinerDiag(){let sel=document.getElementById('selProduitDiag');let choix=sel?sel.value:'TOUS';let h=lireHist().slice().reverse();let cv=document.getElementById('canvasDiag');let ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);if(!h.length){document.getElementById('diagMsg').textContent='Aucun historique.';return}
 let groupes=choix==='TOUS'?lireListeProduits().map(x=>x.id):[choix];let max=0,series={};groupes.forEach(g=>{series[g]=h.map(e=>{let v=e.groupes&&e.groupes[g]?Number(e.groupes[g].conso||0)/1000:0;if(v>max)max=v;return v})});if(max<=0){document.getElementById('diagMsg').textContent='Pas encore de consommation.';return}
-let W=cv.width,H=cv.height,padL=56,padR=12,padT=16,padB=34;ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='12px Arial';ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,H-padB);ctx.lineTo(W-padR,H-padB);ctx.stroke();
-for(let k=0;k<=4;k++){let y=padT+(H-padB-padT)*k/4;ctx.strokeStyle='#1e293b';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.textAlign='right';ctx.fillText((max*(1-k/4)).toFixed(1)+' m3',padL-6,y+4)}
+let W=cv.width,H=cv.height,padL=56,padR=12,padT=16,padB=34;let clair=document.body.classList.contains('clair');ctx.strokeStyle=clair?'#0f172a':'#334155';ctx.fillStyle=clair?'#475569':'#94a3b8';ctx.font='12px Arial';ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,H-padB);ctx.lineTo(W-padR,H-padB);ctx.stroke();
+for(let k=0;k<=4;k++){let y=padT+(H-padB-padT)*k/4;ctx.strokeStyle=(clair?'#e2e8f0':'#1e293b');ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillStyle=clair?'#475569':'#94a3b8';ctx.textAlign='right';ctx.fillText((max*(1-k/4)).toFixed(1)+' m3',padL-6,y+4)}
 groupes.forEach(g=>{ctx.strokeStyle=couleurProduit(g);ctx.fillStyle=couleurProduit(g);ctx.lineWidth=2.5;ctx.beginPath();series[g].forEach((v,i)=>{let x=padL+(W-padR-padL)*(h.length===1?0.5:i/(h.length-1));let y=padT+(H-padB-padT)*(1-v/max);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();series[g].forEach((v,i)=>{let x=padL+(W-padR-padL)*(h.length===1?0.5:i/(h.length-1));let y=padT+(H-padB-padT)*(1-v/max);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()})});
-ctx.fillStyle='#94a3b8';ctx.textAlign='center';h.forEach((e,i)=>{let x=padL+(W-padR-padL)*(h.length===1?0.5:i/(h.length-1));let m=String(e.date||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);ctx.fillText(m?m[1]+'/'+m[2]:'',x,H-10)});
+ctx.fillStyle=clair?'#475569':'#94a3b8';ctx.textAlign='center';h.forEach((e,i)=>{let x=padL+(W-padR-padL)*(h.length===1?0.5:i/(h.length-1));let m=String(e.date||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);ctx.fillText(m?m[1]+'/'+m[2]:'',x,H-10)});
 document.getElementById('diagLegende').innerHTML=groupes.map(g=>'<span style="color:'+couleurProduit(g)+'">● '+nomProduit(g)+'</span>').join('');document.getElementById('diagMsg').textContent=h.length+' enregistrement(s) — chaque point = consommation (m3).'}
 function appliquerTheme(){let th='';try{th=localStorage.getItem('sondeTheme')||''}catch(e){}document.body.classList.toggle('clair',th==='clair')}
 function basculerTheme(){let cur='';try{cur=localStorage.getItem('sondeTheme')||''}catch(e){}try{localStorage.setItem('sondeTheme',cur==='clair'?'sombre':'clair')}catch(e){}appliquerTheme()}
